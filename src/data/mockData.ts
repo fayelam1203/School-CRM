@@ -1,4 +1,15 @@
 import type { AppData } from '../types'
+import { quotationFinancials } from '../types'
+
+function withQuoteFinance<
+  T extends {
+    amount: number
+    depositRequired: number
+    depositReceived: number
+  },
+>(row: T) {
+  return { ...row, ...quotationFinancials(row) }
+}
 
 export const INITIAL_DATA: AppData = {
   clients: [
@@ -41,6 +52,45 @@ export const INITIAL_DATA: AppData = {
       primaryContact: 'Ms. Lee',
       firstContactDate: '2025-11-18',
     },
+    {
+      id: 'cli-004',
+      chineseName: '智匯教育科技',
+      englishName: 'Insight EdTech Ltd',
+      clientType: 'Enterprise',
+      district: 'Central & Western',
+      address: '22/F, 88 Queensway, Admiralty',
+      phone: '2123 4567',
+      email: 'partnerships@insight-edtech.hk',
+      website: 'https://insight-edtech.hk',
+      primaryContact: 'Mr. Tang',
+      firstContactDate: '2025-08-01',
+    },
+    {
+      id: 'cli-005',
+      chineseName: '教育局課程發展處',
+      englishName: 'EDB Curriculum Development',
+      clientType: 'Government',
+      district: 'Wan Chai',
+      address: 'Wu Chung House, 213 Queen’s Road East',
+      phone: '2892 6688',
+      email: 'cdi@edb.gov.hk',
+      website: 'https://www.edb.gov.hk',
+      primaryContact: 'Ms. Cheung',
+      firstContactDate: '2025-07-15',
+    },
+    {
+      id: 'cli-006',
+      chineseName: '青協青年空間',
+      englishName: 'HKFYG Youth Space',
+      clientType: 'NGO',
+      district: 'Tsuen Wan',
+      address: '18 Yeung Uk Road, Tsuen Wan',
+      phone: '2411 2222',
+      email: 'space@hkfyg.org.hk',
+      website: 'https://hkfyg.org.hk',
+      primaryContact: 'Ms. Yip',
+      firstContactDate: '2026-01-05',
+    },
   ],
   projects: [
     {
@@ -57,6 +107,7 @@ export const INITIAL_DATA: AppData = {
       leadDate: '2025-09-15',
       firstContactDate: '2025-09-20',
       followUpDeadline: '2026-03-20',
+      tenderMilestones: 'Site survey done · Proposal draft v2 due Mar 2026',
       isDraft: false,
     },
     {
@@ -73,6 +124,7 @@ export const INITIAL_DATA: AppData = {
       leadDate: '2025-10-05',
       firstContactDate: '2025-10-08',
       followUpDeadline: '2026-04-01',
+      tenderMilestones: 'QEF application lodged · Awaiting EDB reply',
       isDraft: false,
     },
     {
@@ -89,6 +141,7 @@ export const INITIAL_DATA: AppData = {
       leadDate: '2025-11-20',
       firstContactDate: '2025-11-22',
       followUpDeadline: '2026-03-10',
+      tenderMilestones: '',
       isDraft: false,
     },
     {
@@ -105,6 +158,7 @@ export const INITIAL_DATA: AppData = {
       leadDate: '2026-01-08',
       firstContactDate: '2026-01-10',
       followUpDeadline: '2026-03-25',
+      tenderMilestones: 'Pilot classroom shortlist pending',
       isDraft: true,
     },
     {
@@ -121,6 +175,7 @@ export const INITIAL_DATA: AppData = {
       leadDate: '2025-06-01',
       firstContactDate: '2025-06-05',
       followUpDeadline: '2026-02-28',
+      tenderMilestones: 'Tender appointed Nov 2025 · Kick-off complete',
       isDraft: false,
     },
     {
@@ -137,15 +192,33 @@ export const INITIAL_DATA: AppData = {
       leadDate: '2025-12-01',
       firstContactDate: '2025-12-03',
       followUpDeadline: '2026-05-01',
+      tenderMilestones: 'Paused pending budget cycle',
+      isDraft: false,
+    },
+    {
+      id: 'prj-007',
+      name: 'Youth Hub AV Fit-out',
+      clientId: 'cli-006',
+      district: 'Tsuen Wan',
+      primaryPic: 'Alex Ng',
+      currentStage: 'Verbally Confirmed',
+      expectedRevenueHkd: 275000,
+      qefType: 'Non-QEF',
+      qefAmount: 0,
+      leadSource: 'Partner intro',
+      leadDate: '2026-01-12',
+      firstContactDate: '2026-01-14',
+      followUpDeadline: '2026-03-28',
+      tenderMilestones: 'Verbal OK · Formal quote requested',
       isDraft: false,
     },
   ],
   quotations: [
-    {
+    withQuoteFinance({
       id: 'quo-001',
       projectId: 'prj-001',
       referenceNo: 'Q-2026-001',
-      status: 'Sent',
+      status: 'Sent' as const,
       amount: 480000,
       depositRequired: 96000,
       depositReceived: 0,
@@ -153,12 +226,27 @@ export const INITIAL_DATA: AppData = {
       dueDate: '2026-02-28',
       revision: 2,
       isOfficial: false,
-    },
-    {
+      snapshots: [
+        {
+          revision: 1,
+          status: 'Draft' as const,
+          amount: 450000,
+          depositRequired: 90000,
+          depositReceived: 0,
+          balance: 450000,
+          arOutstanding: 450000,
+          issueDate: '2026-01-20',
+          dueDate: '2026-02-15',
+          snapshotAt: '2026-01-28T10:00:00+08:00',
+          note: 'Initial draft before STEM equipment uplift',
+        },
+      ],
+    }),
+    withQuoteFinance({
       id: 'quo-002',
       projectId: 'prj-005',
       referenceNo: 'OQ-2025-014',
-      status: 'Accepted',
+      status: 'Accepted' as const,
       amount: 390000,
       depositRequired: 78000,
       depositReceived: 78000,
@@ -166,7 +254,63 @@ export const INITIAL_DATA: AppData = {
       dueDate: '2025-12-15',
       revision: 1,
       isOfficial: true,
-    },
+      snapshots: [],
+    }),
+    withQuoteFinance({
+      id: 'quo-003',
+      projectId: 'prj-007',
+      referenceNo: 'Q-2026-008',
+      status: 'Draft' as const,
+      amount: 275000,
+      depositRequired: 55000,
+      depositReceived: 0,
+      issueDate: '2026-02-10',
+      dueDate: '2026-03-10',
+      revision: 1,
+      isOfficial: false,
+      snapshots: [],
+    }),
+    withQuoteFinance({
+      id: 'quo-004',
+      projectId: 'prj-002',
+      referenceNo: 'Q-2026-003',
+      status: 'Superseded' as const,
+      amount: 580000,
+      depositRequired: 116000,
+      depositReceived: 0,
+      issueDate: '2025-12-01',
+      dueDate: '2025-12-31',
+      revision: 3,
+      isOfficial: false,
+      snapshots: [
+        {
+          revision: 1,
+          status: 'Sent' as const,
+          amount: 550000,
+          depositRequired: 110000,
+          depositReceived: 0,
+          balance: 550000,
+          arOutstanding: 550000,
+          issueDate: '2025-11-01',
+          dueDate: '2025-11-30',
+          snapshotAt: '2025-11-20T09:00:00+08:00',
+          note: 'First outbound quote',
+        },
+        {
+          revision: 2,
+          status: 'Sent' as const,
+          amount: 600000,
+          depositRequired: 120000,
+          depositReceived: 0,
+          balance: 600000,
+          arOutstanding: 600000,
+          issueDate: '2025-11-21',
+          dueDate: '2025-12-15',
+          snapshotAt: '2025-12-01T14:30:00+08:00',
+          note: 'Added contingency before QEF submit',
+        },
+      ],
+    }),
   ],
   invoices: [
     {
