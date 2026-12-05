@@ -1,5 +1,6 @@
 import { Download, Filter, Search, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type MouseEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { ProjectSlideOver } from '../components/projects/ProjectSlideOver'
 import { Badge, stageBadgeTone } from '../components/ui/Badge'
@@ -175,7 +176,8 @@ export function Pipeline() {
     )
   }
 
-  const openProject = (project: Project) => {
+  const openQuickEdit = (project: Project, e?: MouseEvent) => {
+    e?.stopPropagation()
     setSelectedId(project.id)
     setDraft({ ...project, tenderMilestones: project.tenderMilestones ?? '' })
   }
@@ -220,7 +222,7 @@ export function Pipeline() {
   return (
     <AppShell
       title="Pipeline"
-      description="Interactive deal table with filters, CSV export, and project detail slide-over"
+      description="Interactive deal table with filters, CSV export, and rich project detail pages"
       actions={
         <Button size="sm" onClick={handleExport}>
           <Download className="h-4 w-4" />
@@ -359,7 +361,7 @@ export function Pipeline() {
         <Card>
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
             <p className="text-sm text-slate-600">
-              Click a row to open the project detail slide-over
+              Click the project name to open the full detail page · Quick Edit keeps the slide-over
             </p>
           </div>
           <CardBody className="overflow-x-auto p-0">
@@ -390,12 +392,13 @@ export function Pipeline() {
                       Follow-up{sortHint('followUp')}
                     </button>
                   </th>
+                  <th className="px-4 py-3 font-medium"> </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
                       No projects match the current filters.
                     </td>
                   </tr>
@@ -403,12 +406,18 @@ export function Pipeline() {
                   filtered.map((p) => (
                     <tr
                       key={p.id}
-                      className={`cursor-pointer hover:bg-blue-50/40 ${selectedId === p.id ? 'bg-blue-50/60' : ''}`}
-                      onClick={() => openProject(p)}
+                      className={`hover:bg-blue-50/40 ${selectedId === p.id ? 'bg-blue-50/60' : ''}`}
                     >
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">{p.name}</p>
-                        <p className="text-xs text-slate-500">{p.id}</p>
+                        <Link
+                          to={`/pipeline/${p.id}`}
+                          className="group inline-flex flex-col rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                        >
+                          <span className="font-medium text-blue-600 group-hover:underline">
+                            {p.name}
+                          </span>
+                          <span className="text-xs text-slate-500">{p.id}</span>
+                        </Link>
                       </td>
                       <td className="px-4 py-3 text-slate-700">{clientName(p.clientId)}</td>
                       <td className="px-4 py-3 text-slate-600">{p.district}</td>
@@ -432,6 +441,15 @@ export function Pipeline() {
                         >
                           {formatDate(p.followUpDeadline)}
                         </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => openQuickEdit(p, e)}
+                        >
+                          Quick Edit
+                        </Button>
                       </td>
                     </tr>
                   ))
