@@ -1,11 +1,111 @@
-import { useState } from 'react'
+import {
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  FileStack,
+  FileText,
+  FolderUp,
+  Import,
+  KeyRound,
+  Layers,
+  Package,
+  Settings2,
+  Upload,
+  Users,
+} from 'lucide-react'
+import { useState, type ComponentType } from 'react'
+import { Link } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
 import { Field, TextInput, TextSelect } from '../components/ui/Field'
+import { useAdmin } from '../context/AdminContext'
 import { useData } from '../context/DataContext'
 import { DEFAULT_APP_SETTINGS } from '../types'
+
+type ManageCard = {
+  title: string
+  description: string
+  to: string
+  icon: ComponentType<{ className?: string }>
+}
+
+const MANAGE_CARDS: ManageCard[] = [
+  {
+    title: 'Users',
+    description: 'Invite team members and manage their account status.',
+    to: '/admin/users',
+    icon: Users,
+  },
+  {
+    title: 'Roles & Permissions',
+    description: 'Define who can view, edit and export CRM data.',
+    to: '/admin/roles',
+    icon: KeyRound,
+  },
+  {
+    title: 'Partner Accounts',
+    description: 'Create partner organisations and invite or deactivate external partner users.',
+    to: '/admin/partner-accounts',
+    icon: Building2,
+  },
+  {
+    title: 'ZERO2 Events',
+    description: 'Manage events available for Lead Source attribution.',
+    to: '/admin/events',
+    icon: CalendarDays,
+  },
+  {
+    title: 'Dropdown Settings',
+    description: 'Configure stages, QEF types, districts and other list values.',
+    to: '/admin/dropdowns',
+    icon: Settings2,
+  },
+  {
+    title: 'Import Schools',
+    description: 'Bulk-import schools with First Contact Dates from an Excel or CSV file.',
+    to: '/admin/import-schools',
+    icon: Import,
+  },
+  {
+    title: 'Service Item Quantity Import 服務項目數量匯入',
+    description:
+      'Download a wide-matrix quantity template for selected Projects, then upload it with preview, audit trail and rollback.',
+    to: '/admin/service-item-quantity-import',
+    icon: FolderUp,
+  },
+  {
+    title: 'Batch Project Upload 批量匯入項目',
+    description: 'Bulk-import Projects from an Excel or CSV file with full validation and preview.',
+    to: '/admin/batch-project-upload',
+    icon: Upload,
+  },
+  {
+    title: 'Service Items',
+    description: 'Maintain the Live Local+ service item master, variants and default prices.',
+    to: '/admin/service-items',
+    icon: Package,
+  },
+  {
+    title: 'Terms Templates',
+    description: 'Reusable payment terms and clauses for official quotations.',
+    to: '/admin/terms-templates',
+    icon: ClipboardList,
+  },
+  {
+    title: 'Quotation Templates 報價單範本',
+    description: 'Controlled visual template builder for the Official Quotation PDF.',
+    to: '/admin/quotation-templates',
+    icon: FileText,
+  },
+  {
+    title: 'QEF Templates',
+    description: 'Structured QEF plan templates by school sector and phase.',
+    to: '/admin/qef-templates',
+    icon: FileStack,
+  },
+]
 
 export function Admin() {
   const {
@@ -19,6 +119,7 @@ export function Admin() {
     invoices,
     calendarEvents,
   } = useData()
+  const { resetAdminSeed, users, events, partners } = useAdmin()
 
   const [savedFlash, setSavedFlash] = useState(false)
 
@@ -31,15 +132,34 @@ export function Admin() {
   }
 
   return (
-    <AppShell
-      title="Admin"
-      description="System settings, seed reset, and mock data management toggles"
-    >
+    <AppShell title="Admin" description="Configuration and access control." actions={<span />}>
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {MANAGE_CARDS.map((card) => {
+          const Icon = card.icon
+          return (
+            <Card key={card.to} className="flex flex-col">
+              <CardBody className="flex flex-1 flex-col gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base font-semibold text-slate-900">{card.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{card.description}</p>
+                </div>
+                <Button asChild size="sm" className="w-fit">
+                  <Link to={card.to}>Manage</Link>
+                </Button>
+              </CardBody>
+            </Card>
+          )
+        })}
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
             title="Mock data store"
-            description="localStorage key zero2-crm:app-data"
+            description="localStorage keys zero2-crm:app-data + zero2-crm:admin-data"
           />
           <CardBody className="space-y-4">
             <ul className="grid grid-cols-2 gap-2 text-sm text-slate-600">
@@ -52,7 +172,10 @@ export function Admin() {
               </li>
               <li>Quotations: {quotations.length}</li>
               <li>Invoices: {invoices.length}</li>
-              <li className="col-span-2">Calendar events: {calendarEvents.length}</li>
+              <li>Calendar events: {calendarEvents.length}</li>
+              <li>Admin users: {users.length}</li>
+              <li>ZERO2 events: {events.length}</li>
+              <li>Partner accounts: {partners.length}</li>
             </ul>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -60,6 +183,7 @@ export function Admin() {
                 onClick={() => {
                   if (window.confirm('Reset all CRM data to the seed mock dataset?')) {
                     resetToSeed()
+                    resetAdminSeed()
                   }
                 }}
               >
@@ -82,8 +206,8 @@ export function Admin() {
               </Button>
             </div>
             <p className="text-xs text-slate-500">
-              Reset reloads the curated demo dataset. Clear empties entities while keeping default
-              settings/assumptions.
+              Reset reloads the curated demo dataset (including Admin users/roles). Clear empties CRM
+              entities while keeping default settings/assumptions.
             </p>
           </CardBody>
         </Card>
@@ -92,9 +216,7 @@ export function Admin() {
           <CardHeader
             title="System settings"
             description="Persisted with app data in localStorage"
-            action={
-              savedFlash ? <Badge tone="green">Saved</Badge> : null
-            }
+            action={savedFlash ? <Badge tone="green">Saved</Badge> : null}
           />
           <CardBody className="space-y-3">
             <Field label="Company / workspace name">
@@ -199,6 +321,14 @@ export function Admin() {
                 </button>
               )
             })}
+          </CardBody>
+        </Card>
+
+        <Card className="lg:col-span-2 border-dashed">
+          <CardBody className="flex items-center gap-3 text-sm text-slate-500">
+            <Layers className="h-5 w-5 text-slate-400" />
+            Admin Manage cards above open dedicated configuration screens. Seed and settings stay on
+            this hub for demo reset workflows.
           </CardBody>
         </Card>
       </div>
