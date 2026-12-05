@@ -105,11 +105,20 @@ export interface Quotation {
   snapshots: QuotationSnapshot[]
 }
 
+export type InvoiceStatus = 'Issued' | 'Settled' | 'Overdue' | 'Cancelled'
+
+export const INVOICE_STATUSES: InvoiceStatus[] = [
+  'Issued',
+  'Settled',
+  'Overdue',
+  'Cancelled',
+]
+
 export interface Invoice {
   id: string
   projectId: string
   referenceNo: string
-  status: 'Issued' | 'Settled' | 'Overdue' | 'Cancelled'
+  status: InvoiceStatus
   amount: number
   depositRequired: number
   depositReceived: number
@@ -117,6 +126,27 @@ export interface Invoice {
   arOutstanding: number
   issueDate: string
   dueDate: string
+  notes?: string
+}
+
+export interface CashflowAssumptions {
+  horizonMonths: number
+  collectionLagDays: number
+  depositRate: number
+  monthlyOperatingCost: number
+  qefDisbursementLagMonths: number
+  pipelineConversionRate: number
+  startingCash: number
+}
+
+export const DEFAULT_CASHFLOW_ASSUMPTIONS: CashflowAssumptions = {
+  horizonMonths: 12,
+  collectionLagDays: 30,
+  depositRate: 0.2,
+  monthlyOperatingCost: 85000,
+  qefDisbursementLagMonths: 2,
+  pipelineConversionRate: 0.55,
+  startingCash: 420000,
 }
 
 export interface AppData {
@@ -124,6 +154,7 @@ export interface AppData {
   projects: Project[]
   quotations: Quotation[]
   invoices: Invoice[]
+  cashflowAssumptions: CashflowAssumptions
 }
 
 export function quotationFinancials(input: {
@@ -132,4 +163,37 @@ export function quotationFinancials(input: {
 }): { balance: number; arOutstanding: number } {
   const balance = Math.max(0, input.amount - input.depositReceived)
   return { balance, arOutstanding: balance }
+}
+
+export function invoiceFinancials(input: {
+  amount: number
+  depositReceived: number
+}): { balance: number; arOutstanding: number } {
+  return quotationFinancials(input)
+}
+
+/** Display status: Issued past dueDate becomes Overdue. */
+export function resolveInvoiceStatus(
+  invoice: Pick<Invoice, 'status' | 'dueDate'>,
+  today = new Date(),
+): InvoiceStatus {
+  if (invoice.status === 'Settled' || invoice.status === 'Cancelled') {
+    return invoice.status
+  }
+  const due = new Date(`${invoice.dueDate}T00:00:00`)
+  if (Number.isNaN(due.getTime())) return invoice.status
+  const startOfToday = new Date(today)
+  startOfToday.setHours(0, 0, 0, 0)
+  if (due < startOfToday) return 'Overdue'
+  return invoice.status === 'Overdue' ? 'Issued' : invoice.status
+}
+
+/** Positive = days until due; negative = days overdue. */
+export function daysUntilDue(dueDate: string, today = new Date()): number | null {
+  const due = new Date(`${dueDate}T00:00:00`)
+  if (Number.isNaN(due.getTime())) return null
+  const startOfToday = new Date(today)
+  startOfToday.setHours(0, 0, 0, 0)
+  const ms = due.getTime() - startOfToday.getTime()
+  return Math.round(ms / (1000 * 60 * 60 * 24))
 }

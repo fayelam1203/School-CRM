@@ -1,11 +1,11 @@
-import { PageStub } from '../components/layout/PageStub'
+import { CashflowWorkspace } from '../components/cashflow/CashflowWorkspace'
 
 export function QefCashflowForecast() {
   return (
-    <PageStub
+    <CashflowWorkspace
+      mode="qef"
       title="QEF Cashflow Forecast"
-      description="QEF-specific funding and tender cashflow projections"
-      moduleHint="QEF tranche timelines and reconciliation tables are scheduled for a follow-up build."
+      description="QEF / Partial-QEF funding projections with disbursement lag, charts, and reconciliation"
     />
   )
 }

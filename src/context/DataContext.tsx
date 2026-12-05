@@ -10,6 +10,7 @@ import {
 import { INITIAL_DATA } from '../data/mockData'
 import type {
   AppData,
+  CashflowAssumptions,
   Client,
   Invoice,
   Project,
@@ -17,7 +18,11 @@ import type {
   QuotationSnapshot,
   QuotationStatus,
 } from '../types'
-import { quotationFinancials } from '../types'
+import {
+  DEFAULT_CASHFLOW_ASSUMPTIONS,
+  invoiceFinancials,
+  quotationFinancials,
+} from '../types'
 import { loadFromStorage, saveToStorage } from '../utils/storage'
 
 const STORAGE_KEY = 'app-data'
@@ -48,6 +53,7 @@ interface DataContextValue {
   projects: Project[]
   quotations: Quotation[]
   invoices: Invoice[]
+  cashflowAssumptions: CashflowAssumptions
   setData: (next: AppData) => void
   updateProjects: (projects: Project[]) => void
   upsertProject: (project: Project) => void
@@ -77,6 +83,15 @@ interface DataContextValue {
     > & { note?: string },
   ) => Quotation | null
   deleteQuotation: (id: string) => void
+  upsertInvoice: (invoice: Invoice) => void
+  createInvoice: (
+    input: Omit<Invoice, 'id' | 'balance' | 'arOutstanding'> & {
+      balance?: number
+      arOutstanding?: number
+    },
+  ) => Invoice
+  deleteInvoice: (id: string) => void
+  updateCashflowAssumptions: (patch: Partial<CashflowAssumptions>) => void
   resetToSeed: () => void
   newId: typeof nextId
 }
@@ -98,6 +113,21 @@ function migrateData(raw: AppData): AppData {
         snapshots: Array.isArray(q.snapshots) ? q.snapshots : [],
       }
     }),
+    invoices: (raw.invoices ?? []).map((inv) => {
+      const finance = invoiceFinancials(inv)
+      const arOutstanding =
+        inv.status === 'Cancelled' || inv.status === 'Settled' ? 0 : finance.arOutstanding
+      return {
+        ...inv,
+        ...finance,
+        arOutstanding,
+        notes: inv.notes ?? '',
+      }
+    }),
+    cashflowAssumptions: {
+      ...DEFAULT_CASHFLOW_ASSUMPTIONS,
+      ...(raw.cashflowAssumptions ?? {}),
+    },
   }
 }
 
@@ -247,6 +277,76 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const normalizeInvoice = useCallback((invoice: Invoice): Invoice => {
+    const finance = invoiceFinancials(invoice)
+    const arOutstanding =
+      invoice.status === 'Cancelled' || invoice.status === 'Settled'
+        ? 0
+        : finance.arOutstanding
+    return {
+      ...invoice,
+      ...finance,
+      arOutstanding,
+      notes: invoice.notes ?? '',
+    }
+  }, [])
+
+  const upsertInvoice = useCallback(
+    (invoice: Invoice) => {
+      const next = normalizeInvoice(invoice)
+      setDataState((prev) => {
+        const exists = prev.invoices.some((i) => i.id === next.id)
+        return {
+          ...prev,
+          invoices: exists
+            ? prev.invoices.map((i) => (i.id === next.id ? next : i))
+            : [...prev.invoices, next],
+        }
+      })
+    },
+    [normalizeInvoice],
+  )
+
+  const createInvoice = useCallback(
+    (
+      input: Omit<Invoice, 'id' | 'balance' | 'arOutstanding'> & {
+        balance?: number
+        arOutstanding?: number
+      },
+    ) => {
+      const invoice = normalizeInvoice({
+        ...input,
+        id: nextId('inv'),
+        balance: 0,
+        arOutstanding: 0,
+      })
+      setDataState((prev) => ({
+        ...prev,
+        invoices: [...prev.invoices, invoice],
+      }))
+      return invoice
+    },
+    [normalizeInvoice],
+  )
+
+  const deleteInvoice = useCallback((id: string) => {
+    setDataState((prev) => ({
+      ...prev,
+      invoices: prev.invoices.filter((i) => i.id !== id),
+    }))
+  }, [])
+
+  const updateCashflowAssumptions = useCallback((patch: Partial<CashflowAssumptions>) => {
+    setDataState((prev) => ({
+      ...prev,
+      cashflowAssumptions: {
+        ...DEFAULT_CASHFLOW_ASSUMPTIONS,
+        ...prev.cashflowAssumptions,
+        ...patch,
+      },
+    }))
+  }, [])
+
   const resetToSeed = useCallback(() => {
     setDataState(INITIAL_DATA)
   }, [])
@@ -258,6 +358,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       projects: data.projects,
       quotations: data.quotations,
       invoices: data.invoices,
+      cashflowAssumptions: data.cashflowAssumptions,
       setData,
       updateProjects,
       upsertProject,
@@ -268,6 +369,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       createQuotation,
       createQuotationRevision,
       deleteQuotation,
+      upsertInvoice,
+      createInvoice,
+      deleteInvoice,
+      updateCashflowAssumptions,
       resetToSeed,
       newId: nextId,
     }),
@@ -283,6 +388,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       createQuotation,
       createQuotationRevision,
       deleteQuotation,
+      upsertInvoice,
+      createInvoice,
+      deleteInvoice,
+      updateCashflowAssumptions,
       resetToSeed,
     ],
   )
