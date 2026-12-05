@@ -1,11 +1,10 @@
 import { Download, Filter, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AppShell } from '../components/layout/AppShell'
+import { ProjectSlideOver } from '../components/projects/ProjectSlideOver'
 import { Badge, stageBadgeTone } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardBody } from '../components/ui/Card'
-import { Field, TextInput, TextSelect, TextTextarea } from '../components/ui/Field'
-import { SlideOver } from '../components/ui/SlideOver'
 import { useData } from '../context/DataContext'
 import {
   PIPELINE_STAGES,
@@ -58,12 +57,6 @@ export function Pipeline() {
   )
 
   const clientName = (clientId: string) => clientById[clientId]?.englishName ?? clientId
-
-  const clientLabel = (clientId: string) => {
-    const c = clientById[clientId]
-    if (!c) return clientId
-    return c.chineseName ? `${c.englishName} (${c.chineseName})` : c.englishName
-  }
 
   const activeFilterCount = [
     stage !== 'all',
@@ -449,159 +442,15 @@ export function Pipeline() {
         </Card>
       </div>
 
-      <SlideOver
+      <ProjectSlideOver
+        draft={draft}
+        setDraft={setDraft}
+        clients={clients}
         open={Boolean(draft)}
         onOpenChange={closeSlideOver}
-        title={draft?.name ?? 'Project detail'}
+        onSave={saveProject}
         description="Edit pipeline fields — changes persist to local mock storage"
-        wide
-        footer={
-          <>
-            <Button variant="outline" size="sm" onClick={() => closeSlideOver(false)}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={saveProject}>
-              Save project
-            </Button>
-          </>
-        }
-      >
-        {draft ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Project name" className="sm:col-span-2">
-              <TextInput
-                value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              />
-            </Field>
-            <Field label="School / client" className="sm:col-span-2">
-              <TextSelect
-                value={draft.clientId}
-                onChange={(e) => {
-                  const client = clients.find((c) => c.id === e.target.value)
-                  setDraft({
-                    ...draft,
-                    clientId: e.target.value,
-                    district: client?.district || draft.district,
-                  })
-                }}
-              >
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {clientLabel(c.id)}
-                  </option>
-                ))}
-              </TextSelect>
-            </Field>
-            <Field label="District">
-              <TextInput
-                value={draft.district}
-                onChange={(e) => setDraft({ ...draft, district: e.target.value })}
-              />
-            </Field>
-            <Field label="Primary PIC">
-              <TextInput
-                value={draft.primaryPic}
-                onChange={(e) => setDraft({ ...draft, primaryPic: e.target.value })}
-              />
-            </Field>
-            <Field label="Current stage" className="sm:col-span-2">
-              <TextSelect
-                value={draft.currentStage}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    currentStage: e.target.value as PipelineStage,
-                  })
-                }
-              >
-                {PIPELINE_STAGES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </TextSelect>
-            </Field>
-            <Field label="Expected revenue (HKD)">
-              <TextInput
-                type="number"
-                min={0}
-                value={draft.expectedRevenueHkd}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    expectedRevenueHkd: Number(e.target.value) || 0,
-                  })
-                }
-              />
-            </Field>
-            <Field label="Lead source">
-              <TextInput
-                value={draft.leadSource}
-                onChange={(e) => setDraft({ ...draft, leadSource: e.target.value })}
-              />
-            </Field>
-            <Field label="QEF type">
-              <TextSelect
-                value={draft.qefType}
-                onChange={(e) =>
-                  setDraft({ ...draft, qefType: e.target.value as QefType })
-                }
-              >
-                {QEF_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </TextSelect>
-            </Field>
-            <Field label="QEF amount (HKD)">
-              <TextInput
-                type="number"
-                min={0}
-                value={draft.qefAmount}
-                onChange={(e) =>
-                  setDraft({ ...draft, qefAmount: Number(e.target.value) || 0 })
-                }
-              />
-            </Field>
-            <Field label="Lead date">
-              <TextInput
-                type="date"
-                value={draft.leadDate}
-                onChange={(e) => setDraft({ ...draft, leadDate: e.target.value })}
-              />
-            </Field>
-            <Field label="First contact date">
-              <TextInput
-                type="date"
-                value={draft.firstContactDate}
-                onChange={(e) =>
-                  setDraft({ ...draft, firstContactDate: e.target.value })
-                }
-              />
-            </Field>
-            <Field label="Follow-up deadline" className="sm:col-span-2">
-              <TextInput
-                type="date"
-                value={draft.followUpDeadline}
-                onChange={(e) =>
-                  setDraft({ ...draft, followUpDeadline: e.target.value })
-                }
-              />
-            </Field>
-            <Field label="Tender milestones" className="sm:col-span-2">
-              <TextTextarea
-                value={draft.tenderMilestones ?? ''}
-                onChange={(e) =>
-                  setDraft({ ...draft, tenderMilestones: e.target.value })
-                }
-                placeholder="Key tender / QEF milestones"
-              />
-            </Field>
-          </div>
-        ) : null}
-      </SlideOver>
+      />
     </AppShell>
   )
 }

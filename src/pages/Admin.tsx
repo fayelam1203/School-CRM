@@ -1,50 +1,204 @@
+import { useState } from 'react'
 import { AppShell } from '../components/layout/AppShell'
+import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
+import { Field, TextInput, TextSelect } from '../components/ui/Field'
 import { useData } from '../context/DataContext'
+import { DEFAULT_APP_SETTINGS } from '../types'
 
 export function Admin() {
-  const { resetToSeed, projects, clients, quotations, invoices } = useData()
+  const {
+    resetToSeed,
+    clearMockData,
+    updateSettings,
+    settings,
+    projects,
+    clients,
+    quotations,
+    invoices,
+    calendarEvents,
+  } = useData()
+
+  const [savedFlash, setSavedFlash] = useState(false)
+
+  const draftCount = projects.filter((p) => p.isDraft).length
+  const liveCount = projects.length - draftCount
+
+  const persistSettings = () => {
+    setSavedFlash(true)
+    window.setTimeout(() => setSavedFlash(false), 1600)
+  }
 
   return (
     <AppShell
       title="Admin"
-      description="System control, seed data, and settings"
+      description="System settings, seed reset, and mock data management toggles"
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader
             title="Mock data store"
-            description="localStorage-backed app data (zero2-crm:app-data)"
+            description="localStorage key zero2-crm:app-data"
           />
           <CardBody className="space-y-4">
-            <ul className="space-y-2 text-sm text-slate-600">
+            <ul className="grid grid-cols-2 gap-2 text-sm text-slate-600">
               <li>Clients: {clients.length}</li>
-              <li>Projects: {projects.length}</li>
+              <li>
+                Projects: {projects.length}{' '}
+                <span className="text-slate-400">
+                  ({liveCount} live / {draftCount} draft)
+                </span>
+              </li>
               <li>Quotations: {quotations.length}</li>
               <li>Invoices: {invoices.length}</li>
+              <li className="col-span-2">Calendar events: {calendarEvents.length}</li>
             </ul>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  if (window.confirm('Reset all CRM data to the seed mock dataset?')) {
+                    resetToSeed()
+                  }
+                }}
+              >
+                Reset to seed data
+              </Button>
+              <Button
+                variant="outline"
+                className="text-rose-700"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Clear all mock CRM data (empty store)? You can restore with Reset to seed.',
+                    )
+                  ) {
+                    clearMockData()
+                  }
+                }}
+              >
+                Clear all mock data
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500">
+              Reset reloads the curated demo dataset. Clear empties entities while keeping default
+              settings/assumptions.
+            </p>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="System settings"
+            description="Persisted with app data in localStorage"
+            action={
+              savedFlash ? <Badge tone="green">Saved</Badge> : null
+            }
+          />
+          <CardBody className="space-y-3">
+            <Field label="Company / workspace name">
+              <TextInput
+                value={settings.companyName}
+                onChange={(e) => {
+                  updateSettings({ companyName: e.target.value })
+                  persistSettings()
+                }}
+              />
+            </Field>
+            <Field label="Fiscal year start month">
+              <TextSelect
+                value={settings.fiscalYearStartMonth}
+                onChange={(e) => {
+                  updateSettings({ fiscalYearStartMonth: Number(e.target.value) || 4 })
+                  persistSettings()
+                }}
+              >
+                {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                  <option key={m} value={m}>
+                    {new Date(2026, m - 1, 1).toLocaleString('en-HK', { month: 'long' })}
+                  </option>
+                ))}
+              </TextSelect>
+            </Field>
+            <Field label="Default cashflow horizon (months)">
+              <TextInput
+                type="number"
+                min={3}
+                max={36}
+                value={settings.defaultHorizonMonths}
+                onChange={(e) => {
+                  updateSettings({
+                    defaultHorizonMonths: Math.min(
+                      36,
+                      Math.max(3, Number(e.target.value) || 12),
+                    ),
+                  })
+                  persistSettings()
+                }}
+              />
+            </Field>
             <Button
-              variant="outline"
+              variant="ghost"
+              size="sm"
               onClick={() => {
-                if (window.confirm('Reset all CRM data to the seed mock dataset?')) {
-                  resetToSeed()
-                }
+                updateSettings({ ...DEFAULT_APP_SETTINGS })
+                persistSettings()
               }}
             >
-              Reset to seed data
+              Restore default settings
             </Button>
           </CardBody>
         </Card>
-        <Card>
+
+        <Card className="lg:col-span-2">
           <CardHeader
-            title="Settings"
-            description="Placeholder for roles, lookups, and integrations"
+            title="Feature toggles"
+            description="Mock-mode behaviour switches for demos and internal ops"
           />
-          <CardBody>
-            <p className="text-sm text-slate-500">
-              User roles, district lookups, stage configuration, and webhook settings will live here.
-            </p>
+          <CardBody className="grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                {
+                  key: 'showDemoBanners' as const,
+                  label: 'Show demo banners',
+                  hint: 'Surface mock-data reminders in the shell footer area.',
+                },
+                {
+                  key: 'autoMarkOverdueInvoices' as const,
+                  label: 'Auto-mark overdue invoices',
+                  hint: 'Derive Overdue from due dates in the Invoices module.',
+                },
+                {
+                  key: 'compactTables' as const,
+                  label: 'Compact tables',
+                  hint: 'Preference flag for denser list layouts (stored for future UI).',
+                },
+              ] as const
+            ).map((toggle) => {
+              const on = settings[toggle.key]
+              return (
+                <button
+                  key={toggle.key}
+                  type="button"
+                  onClick={() => {
+                    updateSettings({ [toggle.key]: !on })
+                    persistSettings()
+                  }}
+                  className={`rounded-xl border px-4 py-3 text-left transition-colors ${
+                    on
+                      ? 'border-blue-300 bg-blue-50/60'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-900">{toggle.label}</p>
+                    <Badge tone={on ? 'green' : 'slate'}>{on ? 'On' : 'Off'}</Badge>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">{toggle.hint}</p>
+                </button>
+              )
+            })}
           </CardBody>
         </Card>
       </div>

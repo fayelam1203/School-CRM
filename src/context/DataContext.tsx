@@ -10,6 +10,8 @@ import {
 import { INITIAL_DATA } from '../data/mockData'
 import type {
   AppData,
+  AppSettings,
+  CalendarEvent,
   CashflowAssumptions,
   Client,
   Invoice,
@@ -19,11 +21,12 @@ import type {
   QuotationStatus,
 } from '../types'
 import {
+  DEFAULT_APP_SETTINGS,
   DEFAULT_CASHFLOW_ASSUMPTIONS,
   invoiceFinancials,
   quotationFinancials,
 } from '../types'
-import { loadFromStorage, saveToStorage } from '../utils/storage'
+import { clearStorageKey, loadFromStorage, saveToStorage } from '../utils/storage'
 
 const STORAGE_KEY = 'app-data'
 
@@ -53,10 +56,14 @@ interface DataContextValue {
   projects: Project[]
   quotations: Quotation[]
   invoices: Invoice[]
+  calendarEvents: CalendarEvent[]
   cashflowAssumptions: CashflowAssumptions
+  settings: AppSettings
   setData: (next: AppData) => void
   updateProjects: (projects: Project[]) => void
   upsertProject: (project: Project) => void
+  createProject: (input: Omit<Project, 'id'>) => Project
+  promoteDraftToPipeline: (id: string) => Project | null
   upsertClient: (client: Client) => void
   deleteClient: (id: string) => void
   createClient: (input: Omit<Client, 'id'>) => Client
@@ -91,8 +98,13 @@ interface DataContextValue {
     },
   ) => Invoice
   deleteInvoice: (id: string) => void
+  upsertCalendarEvent: (event: CalendarEvent) => void
+  createCalendarEvent: (input: Omit<CalendarEvent, 'id'>) => CalendarEvent
+  deleteCalendarEvent: (id: string) => void
   updateCashflowAssumptions: (patch: Partial<CashflowAssumptions>) => void
+  updateSettings: (patch: Partial<AppSettings>) => void
   resetToSeed: () => void
+  clearMockData: () => void
   newId: typeof nextId
 }
 
@@ -128,7 +140,24 @@ function migrateData(raw: AppData): AppData {
       ...DEFAULT_CASHFLOW_ASSUMPTIONS,
       ...(raw.cashflowAssumptions ?? {}),
     },
+    calendarEvents: Array.isArray(raw.calendarEvents)
+      ? raw.calendarEvents
+      : INITIAL_DATA.calendarEvents,
+    settings: {
+      ...DEFAULT_APP_SETTINGS,
+      ...(raw.settings ?? {}),
+    },
   }
+}
+
+const EMPTY_DATA: AppData = {
+  clients: [],
+  projects: [],
+  quotations: [],
+  invoices: [],
+  cashflowAssumptions: { ...DEFAULT_CASHFLOW_ASSUMPTIONS },
+  calendarEvents: [],
+  settings: { ...DEFAULT_APP_SETTINGS },
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
@@ -158,6 +187,26 @@ export function DataProvider({ children }: { children: ReactNode }) {
           : [...prev.projects, project],
       }
     })
+  }, [])
+
+  const createProject = useCallback((input: Omit<Project, 'id'>) => {
+    const project: Project = { ...input, id: nextId('prj') }
+    setDataState((prev) => ({ ...prev, projects: [...prev.projects, project] }))
+    return project
+  }, [])
+
+  const promoteDraftToPipeline = useCallback((id: string) => {
+    let updated: Project | null = null
+    setDataState((prev) => {
+      const current = prev.projects.find((p) => p.id === id)
+      if (!current) return prev
+      updated = { ...current, isDraft: false }
+      return {
+        ...prev,
+        projects: prev.projects.map((p) => (p.id === id ? updated! : p)),
+      }
+    })
+    return updated
   }, [])
 
   const upsertClient = useCallback((client: Client) => {
@@ -336,6 +385,34 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const upsertCalendarEvent = useCallback((event: CalendarEvent) => {
+    setDataState((prev) => {
+      const exists = prev.calendarEvents.some((e) => e.id === event.id)
+      return {
+        ...prev,
+        calendarEvents: exists
+          ? prev.calendarEvents.map((e) => (e.id === event.id ? event : e))
+          : [...prev.calendarEvents, event],
+      }
+    })
+  }, [])
+
+  const createCalendarEvent = useCallback((input: Omit<CalendarEvent, 'id'>) => {
+    const event: CalendarEvent = { ...input, id: nextId('evt') }
+    setDataState((prev) => ({
+      ...prev,
+      calendarEvents: [...prev.calendarEvents, event],
+    }))
+    return event
+  }, [])
+
+  const deleteCalendarEvent = useCallback((id: string) => {
+    setDataState((prev) => ({
+      ...prev,
+      calendarEvents: prev.calendarEvents.filter((e) => e.id !== id),
+    }))
+  }, [])
+
   const updateCashflowAssumptions = useCallback((patch: Partial<CashflowAssumptions>) => {
     setDataState((prev) => ({
       ...prev,
@@ -347,8 +424,24 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setDataState((prev) => ({
+      ...prev,
+      settings: {
+        ...DEFAULT_APP_SETTINGS,
+        ...prev.settings,
+        ...patch,
+      },
+    }))
+  }, [])
+
   const resetToSeed = useCallback(() => {
-    setDataState(INITIAL_DATA)
+    setDataState(migrateData(INITIAL_DATA))
+  }, [])
+
+  const clearMockData = useCallback(() => {
+    clearStorageKey(STORAGE_KEY)
+    setDataState(migrateData(EMPTY_DATA))
   }, [])
 
   const value = useMemo(
@@ -358,10 +451,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
       projects: data.projects,
       quotations: data.quotations,
       invoices: data.invoices,
+      calendarEvents: data.calendarEvents,
       cashflowAssumptions: data.cashflowAssumptions,
+      settings: data.settings,
       setData,
       updateProjects,
       upsertProject,
+      createProject,
+      promoteDraftToPipeline,
       upsertClient,
       deleteClient,
       createClient,
@@ -372,8 +469,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
       upsertInvoice,
       createInvoice,
       deleteInvoice,
+      upsertCalendarEvent,
+      createCalendarEvent,
+      deleteCalendarEvent,
       updateCashflowAssumptions,
+      updateSettings,
       resetToSeed,
+      clearMockData,
       newId: nextId,
     }),
     [
@@ -381,6 +483,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setData,
       updateProjects,
       upsertProject,
+      createProject,
+      promoteDraftToPipeline,
       upsertClient,
       deleteClient,
       createClient,
@@ -391,8 +495,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
       upsertInvoice,
       createInvoice,
       deleteInvoice,
+      upsertCalendarEvent,
+      createCalendarEvent,
+      deleteCalendarEvent,
       updateCashflowAssumptions,
+      updateSettings,
       resetToSeed,
+      clearMockData,
     ],
   )
 
