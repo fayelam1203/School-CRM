@@ -4,8 +4,9 @@ export function Quotations() {
   return (
     <QuotationWorkspace
       track="all"
+      layout="commercial"
       title="Quotations"
-      description="Multi-revision tracking with snapshot logs and financial rollups"
+      description="Commercial quotations with AR rollups, filters, and revision links"
     />
   )
 }
