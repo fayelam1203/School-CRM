@@ -28,6 +28,7 @@ export const CLIENT_TYPES: ClientType[] = [
 ]
 
 export type QuotationStatus =
+  | 'Live'
   | 'Draft'
   | 'Sent'
   | 'Accepted'
@@ -35,12 +36,29 @@ export type QuotationStatus =
   | 'Superseded'
 
 export const QUOTATION_STATUSES: QuotationStatus[] = [
+  'Live',
   'Draft',
   'Sent',
   'Accepted',
   'Rejected',
   'Superseded',
 ]
+
+/** Statuses treated as commercially “live” for KPI rollups. */
+export const LIVE_QUOTATION_STATUSES: QuotationStatus[] = [
+  'Live',
+  'Sent',
+  'Accepted',
+]
+
+export type DepositStatusFilter =
+  | 'any'
+  | 'outstanding'
+  | 'partial'
+  | 'received'
+  | 'na'
+
+export type ArStatusFilter = 'any' | 'outstanding' | 'cleared'
 
 export interface Client {
   id: string
@@ -80,6 +98,7 @@ export interface QuotationSnapshot {
   amount: number
   depositRequired: number
   depositReceived: number
+  balanceReceived: number
   balance: number
   arOutstanding: number
   issueDate: string
@@ -96,11 +115,17 @@ export interface Quotation {
   amount: number
   depositRequired: number
   depositReceived: number
+  /** Balance (post-deposit) payments received. */
+  balanceReceived: number
+  depositOutstanding: number
+  balanceOutstanding: number
   balance: number
   arOutstanding: number
   issueDate: string
   dueDate: string
   revision: number
+  /** Reference of the quotation this revises, if any. */
+  revisionOf?: string
   isOfficial: boolean
   snapshots: QuotationSnapshot[]
 }
@@ -224,17 +249,58 @@ export interface AppData {
 
 export function quotationFinancials(input: {
   amount: number
+  depositRequired: number
   depositReceived: number
-}): { balance: number; arOutstanding: number } {
-  const balance = Math.max(0, input.amount - input.depositReceived)
-  return { balance, arOutstanding: balance }
+  balanceReceived?: number
+}): {
+  balanceReceived: number
+  depositOutstanding: number
+  balanceOutstanding: number
+  balance: number
+  arOutstanding: number
+} {
+  const balanceReceived = Math.max(0, input.balanceReceived ?? 0)
+  const depositOutstanding = Math.max(
+    0,
+    input.depositRequired - input.depositReceived,
+  )
+  const balancePortion = Math.max(0, input.amount - input.depositRequired)
+  const balanceOutstanding = Math.max(0, balancePortion - balanceReceived)
+  const balance = Math.max(
+    0,
+    input.amount - input.depositReceived - balanceReceived,
+  )
+  const arOutstanding = depositOutstanding + balanceOutstanding
+  return {
+    balanceReceived,
+    depositOutstanding,
+    balanceOutstanding,
+    balance,
+    arOutstanding,
+  }
+}
+
+/** Display helper: unpaid / unset received amounts render as N/A. */
+export function formatReceivedOrNa(
+  amount: number,
+  format: (n: number) => string,
+): string {
+  if (!amount || amount <= 0) return 'N/A'
+  return format(amount)
 }
 
 export function invoiceFinancials(input: {
   amount: number
+  depositRequired?: number
   depositReceived: number
 }): { balance: number; arOutstanding: number } {
-  return quotationFinancials(input)
+  const finance = quotationFinancials({
+    amount: input.amount,
+    depositRequired: input.depositRequired ?? 0,
+    depositReceived: input.depositReceived,
+    balanceReceived: 0,
+  })
+  return { balance: finance.balance, arOutstanding: finance.arOutstanding }
 }
 
 /** Display status: Issued past dueDate becomes Overdue. */

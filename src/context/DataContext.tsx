@@ -41,6 +41,7 @@ function snapshotFromQuotation(q: Quotation, note?: string): QuotationSnapshot {
     amount: q.amount,
     depositRequired: q.depositRequired,
     depositReceived: q.depositReceived,
+    balanceReceived: q.balanceReceived ?? 0,
     balance: q.balance,
     arOutstanding: q.arOutstanding,
     issueDate: q.issueDate,
@@ -69,9 +70,21 @@ interface DataContextValue {
   createClient: (input: Omit<Client, 'id'>) => Client
   upsertQuotation: (quotation: Quotation) => void
   createQuotation: (
-    input: Omit<Quotation, 'id' | 'revision' | 'snapshots' | 'balance' | 'arOutstanding'> & {
+    input: Omit<
+      Quotation,
+      | 'id'
+      | 'revision'
+      | 'snapshots'
+      | 'balance'
+      | 'arOutstanding'
+      | 'depositOutstanding'
+      | 'balanceOutstanding'
+      | 'balanceReceived'
+    > & {
       revision?: number
       snapshots?: QuotationSnapshot[]
+      balanceReceived?: number
+      revisionOf?: string
     },
   ) => Quotation
   createQuotationRevision: (
@@ -83,9 +96,11 @@ interface DataContextValue {
         | 'amount'
         | 'depositRequired'
         | 'depositReceived'
+        | 'balanceReceived'
         | 'issueDate'
         | 'dueDate'
         | 'isOfficial'
+        | 'revisionOf'
       >
     > & { note?: string },
   ) => Quotation | null
@@ -118,11 +133,22 @@ function migrateData(raw: AppData): AppData {
       tenderMilestones: p.tenderMilestones ?? '',
     })),
     quotations: (raw.quotations ?? []).map((q) => {
-      const finance = quotationFinancials(q)
-      return {
+      const normalized = {
         ...q,
+        balanceReceived: q.balanceReceived ?? 0,
+        revisionOf: q.revisionOf,
+        status: q.status as QuotationStatus,
+      }
+      const finance = quotationFinancials(normalized)
+      return {
+        ...normalized,
         ...finance,
-        snapshots: Array.isArray(q.snapshots) ? q.snapshots : [],
+        snapshots: Array.isArray(q.snapshots)
+          ? q.snapshots.map((s) => ({
+              ...s,
+              balanceReceived: s.balanceReceived ?? 0,
+            }))
+          : [],
       }
     }),
     invoices: (raw.invoices ?? []).map((inv) => {
@@ -254,9 +280,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const createQuotation = useCallback(
     (
-      input: Omit<Quotation, 'id' | 'revision' | 'snapshots' | 'balance' | 'arOutstanding'> & {
+      input: Omit<
+        Quotation,
+        | 'id'
+        | 'revision'
+        | 'snapshots'
+        | 'balance'
+        | 'arOutstanding'
+        | 'depositOutstanding'
+        | 'balanceOutstanding'
+        | 'balanceReceived'
+      > & {
         revision?: number
         snapshots?: QuotationSnapshot[]
+        balanceReceived?: number
+        revisionOf?: string
       },
     ) => {
       const finance = quotationFinancials(input)
@@ -286,9 +324,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
           | 'amount'
           | 'depositRequired'
           | 'depositReceived'
+          | 'balanceReceived'
           | 'issueDate'
           | 'dueDate'
           | 'isOfficial'
+          | 'revisionOf'
         >
       > & { note?: string },
     ) => {

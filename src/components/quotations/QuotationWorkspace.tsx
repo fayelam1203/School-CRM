@@ -1,4 +1,5 @@
 import {
+  Download,
   FileStack,
   Filter,
   History,
@@ -6,9 +7,8 @@ import {
   Search,
   Trash2,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { AppShell } from '../layout/AppShell'
-import { Badge, type BadgeTone } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card, CardBody, CardHeader } from '../ui/Card'
 import { Field, TextInput, TextSelect } from '../ui/Field'
@@ -19,23 +19,12 @@ import {
   type Quotation,
   type QuotationStatus,
 } from '../../types'
+import { exportToCsv } from '../../utils/csv'
 import { formatDate, formatHkd } from '../../utils/format'
-
-function statusTone(status: QuotationStatus): BadgeTone {
-  switch (status) {
-    case 'Accepted':
-      return 'green'
-    case 'Sent':
-      return 'blue'
-    case 'Draft':
-      return 'amber'
-    case 'Rejected':
-    case 'Superseded':
-      return 'red'
-    default:
-      return 'slate'
-  }
-}
+import {
+  QuotationCommercialBoard,
+  QuotationStatusBadge,
+} from './QuotationCommercialBoard'
 
 type QuoteForm = {
   projectId: string
@@ -44,9 +33,11 @@ type QuoteForm = {
   amount: number
   depositRequired: number
   depositReceived: number
+  balanceReceived: number
   issueDate: string
   dueDate: string
   isOfficial: boolean
+  revisionOf: string
   revisionNote: string
 }
 
@@ -55,13 +46,15 @@ function blankForm(projectId = '', isOfficial: boolean): QuoteForm {
   return {
     projectId,
     referenceNo: '',
-    status: 'Draft',
+    status: isOfficial ? 'Draft' : 'Live',
     amount: 0,
     depositRequired: 0,
     depositReceived: 0,
+    balanceReceived: 0,
     issueDate: today,
     dueDate: today,
     isOfficial,
+    revisionOf: '',
     revisionNote: '',
   }
 }
@@ -72,10 +65,13 @@ export function QuotationWorkspace({
   track,
   title,
   description,
+  layout = track === 'all' ? 'commercial' : 'workspace',
 }: {
   track: QuotationTrack
   title: string
   description: string
+  /** Commercial AR board (Quotations) vs classic list+detail (Official). */
+  layout?: 'commercial' | 'workspace'
 }) {
   const {
     quotations,
@@ -97,6 +93,7 @@ export function QuotationWorkspace({
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<QuoteForm>(() => blankForm('', lockedOfficial))
   const [revisionMode, setRevisionMode] = useState(false)
+  const [commercialRows, setCommercialRows] = useState<Quotation[]>([])
 
   const projectMap = useMemo(
     () => Object.fromEntries(projects.map((p) => [p.id, p])),
@@ -113,13 +110,19 @@ export function QuotationWorkspace({
     return clientMap[project.clientId] ?? null
   }
 
+  const trackQuotations = useMemo(() => {
+    return quotations.filter((row) => {
+      if (track === 'official' && !row.isOfficial) return false
+      if (track === 'working' && row.isOfficial) return false
+      return true
+    })
+  }, [quotations, track])
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return [...quotations]
+    return [...trackQuotations]
       .sort((a, b) => b.issueDate.localeCompare(a.issueDate))
       .filter((row) => {
-        if (track === 'official' && !row.isOfficial) return false
-        if (track === 'working' && row.isOfficial) return false
         if (statusFilter !== 'all' && row.status !== statusFilter) return false
         if (track === 'all') {
           if (officialFilter === 'yes' && !row.isOfficial) return false
@@ -137,7 +140,7 @@ export function QuotationWorkspace({
         )
       })
   }, [
-    quotations,
+    trackQuotations,
     search,
     statusFilter,
     officialFilter,
@@ -165,10 +168,9 @@ export function QuotationWorkspace({
   const openCreate = () => {
     setEditingId(null)
     setRevisionMode(false)
-    const defaultRef =
-      lockedOfficial
-        ? `OQ-${new Date().getFullYear()}-`
-        : `Q-${new Date().getFullYear()}-`
+    const defaultRef = lockedOfficial
+      ? `OQ-${new Date().getFullYear()}-`
+      : `NU-QU${String(new Date().getFullYear()).slice(2)}-`
     setForm({
       ...blankForm(
         projects.find((p) => !p.isDraft)?.id ?? projects[0]?.id ?? '',
@@ -182,6 +184,7 @@ export function QuotationWorkspace({
   const openEdit = (quote: Quotation, asRevision = false) => {
     setEditingId(quote.id)
     setRevisionMode(asRevision)
+    setSelectedId(quote.id)
     setForm({
       projectId: quote.projectId,
       referenceNo: quote.referenceNo,
@@ -189,9 +192,11 @@ export function QuotationWorkspace({
       amount: quote.amount,
       depositRequired: quote.depositRequired,
       depositReceived: quote.depositReceived,
+      balanceReceived: quote.balanceReceived ?? 0,
       issueDate: quote.issueDate,
       dueDate: quote.dueDate,
       isOfficial: lockedOfficial ? true : quote.isOfficial,
+      revisionOf: quote.revisionOf ?? '',
       revisionNote: '',
     })
     setEditorOpen(true)
@@ -206,9 +211,11 @@ export function QuotationWorkspace({
         amount: form.amount,
         depositRequired: form.depositRequired,
         depositReceived: form.depositReceived,
+        balanceReceived: form.balanceReceived,
         issueDate: form.issueDate,
         dueDate: form.dueDate,
         isOfficial,
+        revisionOf: form.revisionOf.trim() || undefined,
         note: form.revisionNote || undefined,
       })
     } else if (editingId) {
@@ -222,9 +229,11 @@ export function QuotationWorkspace({
         amount: form.amount,
         depositRequired: form.depositRequired,
         depositReceived: form.depositReceived,
+        balanceReceived: form.balanceReceived,
         issueDate: form.issueDate,
         dueDate: form.dueDate,
         isOfficial,
+        revisionOf: form.revisionOf.trim() || undefined,
       })
     } else {
       const created = createQuotation({
@@ -234,9 +243,11 @@ export function QuotationWorkspace({
         amount: form.amount,
         depositRequired: form.depositRequired,
         depositReceived: form.depositReceived,
+        balanceReceived: form.balanceReceived,
         issueDate: form.issueDate,
         dueDate: form.dueDate,
         isOfficial,
+        revisionOf: form.revisionOf.trim() || undefined,
       })
       setSelectedId(created.id)
     }
@@ -253,6 +264,280 @@ export function QuotationWorkspace({
 
   const selectClass =
     'h-9 rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
+
+  const onFilteredChange = useCallback((rows: Quotation[]) => {
+    setCommercialRows(rows)
+  }, [])
+
+  const exportCommercialCsv = () => {
+    exportToCsv(
+      `quotations-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'Quotation',
+        'Status',
+        'School',
+        'Project',
+        'Primary PIC',
+        'Issue Date',
+        'Amount',
+        'Deposit Required',
+        'Deposit Received',
+        'Deposit Outstanding',
+        'Balance Received',
+        'Balance Outstanding',
+        'Total AR',
+        'Revision Of',
+      ],
+      commercialRows.map((row) => {
+        const project = projectMap[row.projectId]
+        const client = project ? clientMap[project.clientId] : null
+        const school = client
+          ? `${client.chineseName || ''} — ${client.englishName || ''}`.trim()
+          : ''
+        return [
+          row.referenceNo,
+          row.status,
+          school,
+          project?.name ?? '',
+          project?.primaryPic ?? '',
+          row.issueDate,
+          row.amount,
+          row.depositRequired,
+          row.depositReceived,
+          row.depositOutstanding,
+          row.balanceReceived,
+          row.balanceOutstanding,
+          row.arOutstanding,
+          row.revisionOf ?? '',
+        ]
+      }),
+    )
+  }
+
+  const editor = (
+    <SlideOver
+      open={editorOpen}
+      onOpenChange={setEditorOpen}
+      title={
+        editingId
+          ? revisionMode
+            ? 'Create new revision'
+            : lockedOfficial
+              ? 'Edit official quotation'
+              : 'Edit quotation'
+          : lockedOfficial
+            ? 'New official quotation'
+            : 'New quotation'
+      }
+      description={
+        revisionMode
+          ? 'Current values are snapshotted into the revision log before applying changes'
+          : lockedOfficial
+            ? 'Official track — issued commercial quotes with revision history'
+            : 'Linked to a pipeline project; client is resolved via the project'
+      }
+      footer={
+        <>
+          {editingId && !revisionMode ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDelete}
+              className="mr-auto text-rose-700"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete
+            </Button>
+          ) : null}
+          <Button variant="outline" size="sm" onClick={() => setEditorOpen(false)}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={handleSave}>
+            {revisionMode ? 'Save revision' : 'Save quotation'}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Project" className="sm:col-span-2">
+          <TextSelect
+            value={form.projectId}
+            disabled={revisionMode}
+            onChange={(e) => setForm((f) => ({ ...f, projectId: e.target.value }))}
+          >
+            <option value="">Select project…</option>
+            {projects.map((p) => {
+              const client = clientMap[p.clientId]
+              return (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                  {client ? ` · ${client.englishName}` : ''}
+                  {p.isDraft ? ' (draft)' : ''}
+                </option>
+              )
+            })}
+          </TextSelect>
+        </Field>
+        <Field label="Reference no." className="sm:col-span-2">
+          <TextInput
+            value={form.referenceNo}
+            disabled={revisionMode}
+            onChange={(e) => setForm((f) => ({ ...f, referenceNo: e.target.value }))}
+            placeholder={lockedOfficial ? 'OQ-2026-00X' : 'NU-QU26-00XXX'}
+          />
+        </Field>
+        <Field label="Status">
+          <TextSelect
+            value={form.status}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, status: e.target.value as QuotationStatus }))
+            }
+          >
+            {QUOTATION_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </TextSelect>
+        </Field>
+        <Field label="Official quotation">
+          {lockedOfficial ? (
+            <TextInput disabled value="Official" />
+          ) : (
+            <TextSelect
+              value={form.isOfficial ? 'yes' : 'no'}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, isOfficial: e.target.value === 'yes' }))
+              }
+            >
+              <option value="no">Working</option>
+              <option value="yes">Official</option>
+            </TextSelect>
+          )}
+        </Field>
+        <Field label="Amount (HKD)">
+          <TextInput
+            type="number"
+            min={0}
+            value={form.amount}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, amount: Number(e.target.value) || 0 }))
+            }
+          />
+        </Field>
+        <Field label="Deposit required">
+          <TextInput
+            type="number"
+            min={0}
+            value={form.depositRequired}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                depositRequired: Number(e.target.value) || 0,
+              }))
+            }
+          />
+        </Field>
+        <Field label="Deposit received">
+          <TextInput
+            type="number"
+            min={0}
+            value={form.depositReceived}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                depositReceived: Number(e.target.value) || 0,
+              }))
+            }
+          />
+        </Field>
+        <Field label="Balance received">
+          <TextInput
+            type="number"
+            min={0}
+            value={form.balanceReceived}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                balanceReceived: Number(e.target.value) || 0,
+              }))
+            }
+          />
+        </Field>
+        <Field label="Balance / AR (auto)">
+          <TextInput
+            disabled
+            value={Math.max(
+              0,
+              form.amount - form.depositReceived - form.balanceReceived,
+            )}
+          />
+        </Field>
+        <Field label="Revision of">
+          <TextInput
+            value={form.revisionOf}
+            onChange={(e) => setForm((f) => ({ ...f, revisionOf: e.target.value }))}
+            placeholder="Prior quotation #"
+          />
+        </Field>
+        <Field label="Issue date">
+          <TextInput
+            type="date"
+            value={form.issueDate}
+            onChange={(e) => setForm((f) => ({ ...f, issueDate: e.target.value }))}
+          />
+        </Field>
+        <Field label="Due date">
+          <TextInput
+            type="date"
+            value={form.dueDate}
+            onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
+          />
+        </Field>
+        {revisionMode ? (
+          <Field label="Revision note" className="sm:col-span-2">
+            <TextInput
+              value={form.revisionNote}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, revisionNote: e.target.value }))
+              }
+              placeholder="Why this revision?"
+            />
+          </Field>
+        ) : null}
+      </div>
+    </SlideOver>
+  )
+
+  if (layout === 'commercial') {
+    return (
+      <AppShell
+        title={title}
+        description={description}
+        actions={
+          <>
+            <Button size="sm" variant="outline" onClick={exportCommercialCsv}>
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="h-4 w-4" />
+              New quotation
+            </Button>
+          </>
+        }
+      >
+        <QuotationCommercialBoard
+          quotations={trackQuotations}
+          projects={projects}
+          clients={clients}
+          onOpenQuote={(quote) => openEdit(quote, false)}
+          onFilteredChange={onFilteredChange}
+        />
+        {editor}
+      </AppShell>
+    )
+  }
 
   return (
     <AppShell
@@ -389,7 +674,7 @@ export function QuotationWorkspace({
                             </p>
                           </td>
                           <td className="px-4 py-3">
-                            <Badge tone={statusTone(row.status)}>{row.status}</Badge>
+                            <QuotationStatusBadge status={row.status} />
                           </td>
                           <td className="px-4 py-3 text-slate-700">v{row.revision}</td>
                           <td className="px-4 py-3 font-medium text-slate-800">
@@ -445,7 +730,7 @@ export function QuotationWorkspace({
                     </div>
                     <div>
                       <p className="text-xs text-slate-500">Status</p>
-                      <Badge tone={statusTone(selected.status)}>{selected.status}</Badge>
+                      <QuotationStatusBadge status={selected.status} />
                     </div>
                     <div>
                       <p className="text-xs text-slate-500">Type</p>
@@ -508,7 +793,7 @@ export function QuotationWorkspace({
                               <p className="font-medium text-slate-800">
                                 v{snap.revision} · {formatHkd(snap.amount)}
                               </p>
-                              <Badge tone={statusTone(snap.status)}>{snap.status}</Badge>
+                              <QuotationStatusBadge status={snap.status} />
                             </div>
                             <p className="mt-1 text-xs text-slate-500">
                               Archived {formatDate(snap.snapshotAt.slice(0, 10))}
@@ -538,176 +823,7 @@ export function QuotationWorkspace({
           </Card>
         </div>
       </div>
-
-      <SlideOver
-        open={editorOpen}
-        onOpenChange={setEditorOpen}
-        title={
-          editingId
-            ? revisionMode
-              ? 'Create new revision'
-              : lockedOfficial
-                ? 'Edit official quotation'
-                : 'Edit quotation'
-            : lockedOfficial
-              ? 'New official quotation'
-              : 'New quotation'
-        }
-        description={
-          revisionMode
-            ? 'Current values are snapshotted into the revision log before applying changes'
-            : lockedOfficial
-              ? 'Official track — issued commercial quotes with revision history'
-              : 'Linked to a pipeline project; client is resolved via the project'
-        }
-        footer={
-          <>
-            {editingId && !revisionMode ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleDelete}
-                className="mr-auto text-rose-700"
-              >
-                <Trash2 className="h-4 w-4" />
-                Delete
-              </Button>
-            ) : null}
-            <Button variant="outline" size="sm" onClick={() => setEditorOpen(false)}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={handleSave}>
-              {revisionMode ? 'Save revision' : 'Save quotation'}
-            </Button>
-          </>
-        }
-      >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Project" className="sm:col-span-2">
-            <TextSelect
-              value={form.projectId}
-              disabled={revisionMode}
-              onChange={(e) => setForm((f) => ({ ...f, projectId: e.target.value }))}
-            >
-              <option value="">Select project…</option>
-              {projects.map((p) => {
-                const client = clientMap[p.clientId]
-                return (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                    {client ? ` · ${client.englishName}` : ''}
-                    {p.isDraft ? ' (draft)' : ''}
-                  </option>
-                )
-              })}
-            </TextSelect>
-          </Field>
-          <Field label="Reference no." className="sm:col-span-2">
-            <TextInput
-              value={form.referenceNo}
-              disabled={revisionMode}
-              onChange={(e) => setForm((f) => ({ ...f, referenceNo: e.target.value }))}
-              placeholder={lockedOfficial ? 'OQ-2026-00X' : 'Q-2026-00X'}
-            />
-          </Field>
-          <Field label="Status">
-            <TextSelect
-              value={form.status}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, status: e.target.value as QuotationStatus }))
-              }
-            >
-              {QUOTATION_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </TextSelect>
-          </Field>
-          <Field label="Official quotation">
-            {lockedOfficial ? (
-              <TextInput disabled value="Official" />
-            ) : (
-              <TextSelect
-                value={form.isOfficial ? 'yes' : 'no'}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, isOfficial: e.target.value === 'yes' }))
-                }
-              >
-                <option value="no">Working</option>
-                <option value="yes">Official</option>
-              </TextSelect>
-            )}
-          </Field>
-          <Field label="Amount (HKD)">
-            <TextInput
-              type="number"
-              min={0}
-              value={form.amount}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, amount: Number(e.target.value) || 0 }))
-              }
-            />
-          </Field>
-          <Field label="Deposit required">
-            <TextInput
-              type="number"
-              min={0}
-              value={form.depositRequired}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  depositRequired: Number(e.target.value) || 0,
-                }))
-              }
-            />
-          </Field>
-          <Field label="Deposit received">
-            <TextInput
-              type="number"
-              min={0}
-              value={form.depositReceived}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  depositReceived: Number(e.target.value) || 0,
-                }))
-              }
-            />
-          </Field>
-          <Field label="Balance (auto)">
-            <TextInput
-              disabled
-              value={Math.max(0, form.amount - form.depositReceived)}
-            />
-          </Field>
-          <Field label="Issue date">
-            <TextInput
-              type="date"
-              value={form.issueDate}
-              onChange={(e) => setForm((f) => ({ ...f, issueDate: e.target.value }))}
-            />
-          </Field>
-          <Field label="Due date">
-            <TextInput
-              type="date"
-              value={form.dueDate}
-              onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
-            />
-          </Field>
-          {revisionMode ? (
-            <Field label="Revision note" className="sm:col-span-2">
-              <TextInput
-                value={form.revisionNote}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, revisionNote: e.target.value }))
-                }
-                placeholder="Why this revision?"
-              />
-            </Field>
-          ) : null}
-        </div>
-      </SlideOver>
+      {editor}
     </AppShell>
   )
 }
