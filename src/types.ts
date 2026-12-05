@@ -19,6 +19,29 @@ export type QefType = 'QEF' | 'Non-QEF' | 'Partial QEF' | 'N/A'
 
 export type ClientType = 'Enterprise' | 'NGO' | 'Education' | 'Government' | 'Other'
 
+export const CLIENT_TYPES: ClientType[] = [
+  'Enterprise',
+  'NGO',
+  'Education',
+  'Government',
+  'Other',
+]
+
+export type QuotationStatus =
+  | 'Draft'
+  | 'Sent'
+  | 'Accepted'
+  | 'Rejected'
+  | 'Superseded'
+
+export const QUOTATION_STATUSES: QuotationStatus[] = [
+  'Draft',
+  'Sent',
+  'Accepted',
+  'Rejected',
+  'Superseded',
+]
+
 export interface Client {
   id: string
   chineseName: string
@@ -47,21 +70,39 @@ export interface Project {
   leadDate: string
   firstContactDate: string
   followUpDeadline: string
+  tenderMilestones: string
   isDraft: boolean
+}
+
+export interface QuotationSnapshot {
+  revision: number
+  status: QuotationStatus
+  amount: number
+  depositRequired: number
+  depositReceived: number
+  balance: number
+  arOutstanding: number
+  issueDate: string
+  dueDate: string
+  snapshotAt: string
+  note?: string
 }
 
 export interface Quotation {
   id: string
   projectId: string
   referenceNo: string
-  status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected' | 'Superseded'
+  status: QuotationStatus
   amount: number
   depositRequired: number
   depositReceived: number
+  balance: number
+  arOutstanding: number
   issueDate: string
   dueDate: string
   revision: number
   isOfficial: boolean
+  snapshots: QuotationSnapshot[]
 }
 
 export interface Invoice {
@@ -83,4 +124,12 @@ export interface AppData {
   projects: Project[]
   quotations: Quotation[]
   invoices: Invoice[]
+}
+
+export function quotationFinancials(input: {
+  amount: number
+  depositReceived: number
+}): { balance: number; arOutstanding: number } {
+  const balance = Math.max(0, input.amount - input.depositReceived)
+  return { balance, arOutstanding: balance }
 }

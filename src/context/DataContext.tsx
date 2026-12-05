@@ -8,10 +8,39 @@ import {
   type ReactNode,
 } from 'react'
 import { INITIAL_DATA } from '../data/mockData'
-import type { AppData, Client, Invoice, Project, Quotation } from '../types'
+import type {
+  AppData,
+  Client,
+  Invoice,
+  Project,
+  Quotation,
+  QuotationSnapshot,
+  QuotationStatus,
+} from '../types'
+import { quotationFinancials } from '../types'
 import { loadFromStorage, saveToStorage } from '../utils/storage'
 
 const STORAGE_KEY = 'app-data'
+
+function nextId(prefix: string): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+}
+
+function snapshotFromQuotation(q: Quotation, note?: string): QuotationSnapshot {
+  return {
+    revision: q.revision,
+    status: q.status,
+    amount: q.amount,
+    depositRequired: q.depositRequired,
+    depositReceived: q.depositReceived,
+    balance: q.balance,
+    arOutstanding: q.arOutstanding,
+    issueDate: q.issueDate,
+    dueDate: q.dueDate,
+    snapshotAt: new Date().toISOString(),
+    note,
+  }
+}
 
 interface DataContextValue {
   data: AppData
@@ -21,14 +50,60 @@ interface DataContextValue {
   invoices: Invoice[]
   setData: (next: AppData) => void
   updateProjects: (projects: Project[]) => void
+  upsertProject: (project: Project) => void
+  upsertClient: (client: Client) => void
+  deleteClient: (id: string) => void
+  createClient: (input: Omit<Client, 'id'>) => Client
+  upsertQuotation: (quotation: Quotation) => void
+  createQuotation: (
+    input: Omit<Quotation, 'id' | 'revision' | 'snapshots' | 'balance' | 'arOutstanding'> & {
+      revision?: number
+      snapshots?: QuotationSnapshot[]
+    },
+  ) => Quotation
+  createQuotationRevision: (
+    id: string,
+    patch: Partial<
+      Pick<
+        Quotation,
+        | 'status'
+        | 'amount'
+        | 'depositRequired'
+        | 'depositReceived'
+        | 'issueDate'
+        | 'dueDate'
+        | 'isOfficial'
+      >
+    > & { note?: string },
+  ) => Quotation | null
+  deleteQuotation: (id: string) => void
   resetToSeed: () => void
+  newId: typeof nextId
 }
 
 const DataContext = createContext<DataContextValue | null>(null)
 
+function migrateData(raw: AppData): AppData {
+  return {
+    ...raw,
+    projects: (raw.projects ?? []).map((p) => ({
+      ...p,
+      tenderMilestones: p.tenderMilestones ?? '',
+    })),
+    quotations: (raw.quotations ?? []).map((q) => {
+      const finance = quotationFinancials(q)
+      return {
+        ...q,
+        ...finance,
+        snapshots: Array.isArray(q.snapshots) ? q.snapshots : [],
+      }
+    }),
+  }
+}
+
 export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setDataState] = useState<AppData>(() =>
-    loadFromStorage(STORAGE_KEY, INITIAL_DATA),
+    migrateData(loadFromStorage(STORAGE_KEY, INITIAL_DATA)),
   )
 
   useEffect(() => {
@@ -36,11 +111,140 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [data])
 
   const setData = useCallback((next: AppData) => {
-    setDataState(next)
+    setDataState(migrateData(next))
   }, [])
 
   const updateProjects = useCallback((projects: Project[]) => {
     setDataState((prev) => ({ ...prev, projects }))
+  }, [])
+
+  const upsertProject = useCallback((project: Project) => {
+    setDataState((prev) => {
+      const exists = prev.projects.some((p) => p.id === project.id)
+      return {
+        ...prev,
+        projects: exists
+          ? prev.projects.map((p) => (p.id === project.id ? project : p))
+          : [...prev.projects, project],
+      }
+    })
+  }, [])
+
+  const upsertClient = useCallback((client: Client) => {
+    setDataState((prev) => {
+      const exists = prev.clients.some((c) => c.id === client.id)
+      return {
+        ...prev,
+        clients: exists
+          ? prev.clients.map((c) => (c.id === client.id ? client : c))
+          : [...prev.clients, client],
+      }
+    })
+  }, [])
+
+  const createClient = useCallback((input: Omit<Client, 'id'>) => {
+    const client: Client = { ...input, id: nextId('cli') }
+    setDataState((prev) => ({ ...prev, clients: [...prev.clients, client] }))
+    return client
+  }, [])
+
+  const deleteClient = useCallback((id: string) => {
+    setDataState((prev) => ({
+      ...prev,
+      clients: prev.clients.filter((c) => c.id !== id),
+    }))
+  }, [])
+
+  const upsertQuotation = useCallback((quotation: Quotation) => {
+    const finance = quotationFinancials(quotation)
+    const next: Quotation = {
+      ...quotation,
+      ...finance,
+      snapshots: quotation.snapshots ?? [],
+    }
+    setDataState((prev) => {
+      const exists = prev.quotations.some((q) => q.id === next.id)
+      return {
+        ...prev,
+        quotations: exists
+          ? prev.quotations.map((q) => (q.id === next.id ? next : q))
+          : [...prev.quotations, next],
+      }
+    })
+  }, [])
+
+  const createQuotation = useCallback(
+    (
+      input: Omit<Quotation, 'id' | 'revision' | 'snapshots' | 'balance' | 'arOutstanding'> & {
+        revision?: number
+        snapshots?: QuotationSnapshot[]
+      },
+    ) => {
+      const finance = quotationFinancials(input)
+      const quotation: Quotation = {
+        ...input,
+        ...finance,
+        id: nextId('quo'),
+        revision: input.revision ?? 1,
+        snapshots: input.snapshots ?? [],
+      }
+      setDataState((prev) => ({
+        ...prev,
+        quotations: [...prev.quotations, quotation],
+      }))
+      return quotation
+    },
+    [],
+  )
+
+  const createQuotationRevision = useCallback(
+    (
+      id: string,
+      patch: Partial<
+        Pick<
+          Quotation,
+          | 'status'
+          | 'amount'
+          | 'depositRequired'
+          | 'depositReceived'
+          | 'issueDate'
+          | 'dueDate'
+          | 'isOfficial'
+        >
+      > & { note?: string },
+    ) => {
+      let updated: Quotation | null = null
+      setDataState((prev) => {
+        const current = prev.quotations.find((q) => q.id === id)
+        if (!current) return prev
+        const { note, ...fields } = patch
+        const merged = { ...current, ...fields }
+        const finance = quotationFinancials(merged)
+        updated = {
+          ...merged,
+          ...finance,
+          revision: current.revision + 1,
+          status: (fields.status ?? current.status) as QuotationStatus,
+          snapshots: [
+            snapshotFromQuotation(current, note ?? `Revision ${current.revision} archived`),
+            ...(current.snapshots ?? []),
+          ],
+        }
+        return {
+          ...prev,
+          quotations: prev.quotations.map((q) => (q.id === id ? updated! : q)),
+        }
+      })
+      return updated
+    },
+    [],
+  )
+
+  const deleteQuotation = useCallback((id: string) => {
+    setDataState((prev) => ({
+      ...prev,
+      quotations: prev.quotations.filter((q) => q.id !== id),
+    }))
   }, [])
 
   const resetToSeed = useCallback(() => {
@@ -56,9 +260,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
       invoices: data.invoices,
       setData,
       updateProjects,
+      upsertProject,
+      upsertClient,
+      deleteClient,
+      createClient,
+      upsertQuotation,
+      createQuotation,
+      createQuotationRevision,
+      deleteQuotation,
       resetToSeed,
+      newId: nextId,
     }),
-    [data, setData, updateProjects, resetToSeed],
+    [
+      data,
+      setData,
+      updateProjects,
+      upsertProject,
+      upsertClient,
+      deleteClient,
+      createClient,
+      upsertQuotation,
+      createQuotation,
+      createQuotationRevision,
+      deleteQuotation,
+      resetToSeed,
+    ],
   )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
