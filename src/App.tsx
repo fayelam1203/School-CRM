@@ -10,6 +10,7 @@ import { DraftProjects } from './pages/DraftProjects'
 import { Invoices } from './pages/Invoices'
 import { OfficialQuotations } from './pages/OfficialQuotations'
 import { Pipeline } from './pages/Pipeline'
+import { ProjectDetail } from './pages/ProjectDetail'
 import { QefCashflowForecast } from './pages/QefCashflowForecast'
 import { Quotations } from './pages/Quotations'
 import { Reports } from './pages/Reports'
@@ -21,6 +22,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/pipeline" element={<Pipeline />} />
+          <Route path="/pipeline/:projectId" element={<ProjectDetail />} />
           <Route path="/draft-projects" element={<DraftProjects />} />
           <Route path="/quotations" element={<Quotations />} />
           <Route path="/official-quotations" element={<OfficialQuotations />} />
