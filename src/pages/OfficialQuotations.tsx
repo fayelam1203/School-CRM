@@ -1,11 +1,11 @@
-import { PageStub } from '../components/layout/PageStub'
+import { QuotationWorkspace } from '../components/quotations/QuotationWorkspace'
 
 export function OfficialQuotations() {
   return (
-    <PageStub
+    <QuotationWorkspace
+      track="official"
       title="Official Quotations"
-      description="Locked commercial quotations ready for client issue"
-      moduleHint="Official quotation registry with acceptance tracking will be built in a later milestone."
+      description="Official commercial track — multi-revision snapshots, rollups, and acceptance status"
     />
   )
 }

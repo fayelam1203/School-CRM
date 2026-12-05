@@ -1,11 +1,11 @@
-import { PageStub } from '../components/layout/PageStub'
+import { CashflowWorkspace } from '../components/cashflow/CashflowWorkspace'
 
 export function CashflowForecast() {
   return (
-    <PageStub
+    <CashflowWorkspace
+      mode="general"
       title="Cashflow Forecast"
-      description="Rolling monthly projections and reconciliation"
-      moduleHint="Assumption parameters, charts, and CSV export for general cashflow will be added here."
+      description="Rolling monthly projections, assumption parameters, charts, and reconciliation"
     />
   )
 }
