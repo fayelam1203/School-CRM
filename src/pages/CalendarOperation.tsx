@@ -1,11 +1,11 @@
-import { PageStub } from '../components/layout/PageStub'
+import { CalendarWorkspace } from '../components/calendar/CalendarWorkspace'
 
 export function CalendarOperation() {
   return (
-    <PageStub
+    <CalendarWorkspace
+      kind="operation"
       title="Operation Calendar"
-      description="Monthly operations and tech event grid"
-      moduleHint="Event widgets and category breakdowns for operations/tech calendars come next."
+      description="Monthly operations grid with event counts, category breakdowns, and CRUD on localStorage"
     />
   )
 }

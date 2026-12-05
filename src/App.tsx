@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { DataProvider } from './context/DataContext'
 import { Admin } from './pages/Admin'
 import { CalendarOperation } from './pages/CalendarOperation'
+import { CalendarTech } from './pages/CalendarTech'
 import { CashflowForecast } from './pages/CashflowForecast'
 import { Clients } from './pages/Clients'
 import { Dashboard } from './pages/Dashboard'
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/qef-cashflow-forecast" element={<QefCashflowForecast />} />
           <Route path="/clients" element={<Clients />} />
           <Route path="/calendar-operation" element={<CalendarOperation />} />
+          <Route path="/calendar-tech" element={<CalendarTech />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<Navigate to="/" replace />} />

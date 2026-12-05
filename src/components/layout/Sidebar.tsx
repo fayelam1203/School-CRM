@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Cpu,
   FileText,
   FolderKanban,
   LayoutDashboard,
@@ -49,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Clients', to: '/clients', icon: Building2 },
       { label: 'Operation Calendar', to: '/calendar-operation', icon: CalendarDays },
+      { label: 'Tech Calendar', to: '/calendar-tech', icon: Cpu },
     ],
   },
   {

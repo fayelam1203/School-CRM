@@ -149,12 +149,77 @@ export const DEFAULT_CASHFLOW_ASSUMPTIONS: CashflowAssumptions = {
   startingCash: 420000,
 }
 
+/** Early / WIP stages most common on draft deals. */
+export const DRAFT_FOCUSED_STAGES: PipelineStage[] = [
+  'Engaged',
+  'Interested',
+  'Verbally Confirmed',
+  'Proposal Preparation',
+  'On Hold',
+]
+
+export type CalendarKind = 'operation' | 'tech'
+
+export type CalendarCategory =
+  | 'Site Visit'
+  | 'Installation'
+  | 'Training'
+  | 'Maintenance'
+  | 'Meeting'
+  | 'Deadline'
+  | 'Support'
+  | 'Other'
+
+export const CALENDAR_CATEGORIES: CalendarCategory[] = [
+  'Site Visit',
+  'Installation',
+  'Training',
+  'Maintenance',
+  'Meeting',
+  'Deadline',
+  'Support',
+  'Other',
+]
+
+export interface CalendarEvent {
+  id: string
+  title: string
+  date: string
+  endDate?: string
+  category: CalendarCategory
+  kind: CalendarKind
+  clientId?: string
+  projectId?: string
+  location?: string
+  notes?: string
+}
+
+export interface AppSettings {
+  companyName: string
+  fiscalYearStartMonth: number
+  showDemoBanners: boolean
+  autoMarkOverdueInvoices: boolean
+  compactTables: boolean
+  defaultHorizonMonths: number
+}
+
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  companyName: 'ZERO2 School Operations',
+  fiscalYearStartMonth: 4,
+  showDemoBanners: true,
+  autoMarkOverdueInvoices: true,
+  compactTables: false,
+  defaultHorizonMonths: 12,
+}
+
 export interface AppData {
   clients: Client[]
   projects: Project[]
   quotations: Quotation[]
   invoices: Invoice[]
   cashflowAssumptions: CashflowAssumptions
+  calendarEvents: CalendarEvent[]
+  settings: AppSettings
 }
 
 export function quotationFinancials(input: {
