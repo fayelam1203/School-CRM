@@ -325,7 +325,10 @@ export function LeadSourceReport() {
                     <button
                       type="button"
                       disabled={row.count === 0}
-                      onClick={() => setDrill({ title: row.label, rows: row.rows })}
+                      onClick={() => {
+                        setSourceOpen(false)
+                        setDrill({ title: row.label, rows: row.rows })
+                      }}
                       className={row.key === 'NOT_SPECIFIED' ? 'text-left text-slate-500 disabled:cursor-default' : 'text-left font-medium text-slate-900 hover:underline disabled:cursor-default disabled:no-underline'}
                     >
                       {row.label}
@@ -362,7 +365,10 @@ export function LeadSourceReport() {
                       <button
                         type="button"
                         className="text-left font-medium text-slate-900 hover:underline"
-                        onClick={() => setDrill({ title: event.label, rows: event.rows })}
+                        onClick={() => {
+                          setSourceOpen(false)
+                          setDrill({ title: event.label, rows: event.rows })
+                        }}
                       >
                         {event.label}
                       </button>
@@ -404,7 +410,10 @@ export function LeadSourceReport() {
                       <button
                         type="button"
                         className="text-left font-medium text-slate-900 hover:underline"
-                        onClick={() => setDrill({ title: partner.name, rows: partner.rows })}
+                        onClick={() => {
+                          setSourceOpen(false)
+                          setDrill({ title: partner.name, rows: partner.rows })
+                        }}
                       >
                         {partner.name}
                       </button>
