@@ -110,6 +110,8 @@ describe('route smoke', () => {
 
     expect(screen.queryByRole('heading', { name: 'Assumption parameters' })).not.toBeInTheDocument()
     expect(screen.queryByText('Assumption parameters')).not.toBeInTheDocument()
+    expect(screen.getByText('Rolling monthly cashflow')).toBeInTheDocument()
+    expect(screen.queryByText(/Rolling monthly projection/i)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Forecast filters' })).toBeInTheDocument()
     expect(screen.getByLabelText('School')).toBeInTheDocument()
     expect(screen.getByLabelText('Primary PIC')).toBeInTheDocument()

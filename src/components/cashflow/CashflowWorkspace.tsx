@@ -357,7 +357,7 @@ export function CashflowWorkspace({
         <div className="grid gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader
-              title="Rolling monthly projection"
+              title="Rolling monthly cashflow"
               description={
                 mode === 'qef'
                   ? 'QEF / Partial-QEF projects · tranche-style disbursements'

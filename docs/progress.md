@@ -11,6 +11,11 @@
 
 ## Log History
 
+### [2026-12-14 16:00 HKT] - Rename rolling chart title
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
+- **Completed:** Cashflow Forecast chart title is exactly `Rolling monthly cashflow`.
+- **Next Steps:** Tong review via Try Live.
+
 ### [2026-12-14 15:35 HKT] - Remove Cashflow Assumption parameters + hide QEF nav
 - **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
 - **Completed:**
