@@ -8,7 +8,7 @@ import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { Field, TextInput, TextSelect } from '../../components/ui/Field'
 import { SlideOver } from '../../components/ui/SlideOver'
 import { useAdmin } from '../../context/AdminContext'
-import { SYSTEM_ROLES, type AdminRoleId, type AdminUser, type UserAccess } from '../../data/adminMock'
+import { SYSTEM_ROLES, type AdminRoleId, type AdminUser } from '../../data/adminMock'
 import { defaultAccessForRole } from '../../data/userAccess'
 
 function roleLabel(roleId: AdminRoleId | null) {
@@ -35,49 +35,11 @@ function statusTone(status: AdminUser['status']) {
   return 'slate' as const
 }
 
-const ACCESS_FIELDS: Array<{ key: keyof UserAccess; label: string; hint: string }> = [
-  { key: 'canView', label: 'View CRM records', hint: 'See dashboards, schools, pipeline and reports.' },
-  { key: 'canEdit', label: 'Edit CRM records', hint: 'Create and update schools, projects, quotes and activities.' },
-  { key: 'canExport', label: 'Export reports', hint: 'Download CSV and financial report files.' },
-  { key: 'canManageUsers', label: 'Manage users', hint: 'Invite people and assign roles or permissions.' },
-]
-
 const ONBOARD_STEPS = [
   'Send them the sign-in URL. Ask them to sign up with their work email (password or Google).',
   'After they sign in for the first time, they will appear in this list with no role assigned. They cannot access CRM data until you assign a role.',
   'Open their row here and click Assign Role to grant them access.',
 ]
-
-function AccessChecklist({
-  access,
-  onChange,
-}: {
-  access: UserAccess
-  onChange: (next: UserAccess) => void
-}) {
-  return (
-    <div className="space-y-2">
-      {ACCESS_FIELDS.map((field) => (
-        <label
-          key={field.key}
-          className="flex cursor-pointer items-start gap-2 rounded-md border border-slate-200 bg-white px-3 py-2"
-        >
-          <input
-            type="checkbox"
-            className="mt-0.5"
-            checked={access[field.key]}
-            onChange={(e) => onChange({ ...access, [field.key]: e.target.checked })}
-            aria-label={field.label}
-          />
-          <span>
-            <span className="block text-sm font-medium text-slate-800">{field.label}</span>
-            <span className="block text-xs text-slate-500">{field.hint}</span>
-          </span>
-        </label>
-      ))}
-    </div>
-  )
-}
 
 export function UsersPage() {
   const { users, upsertUser } = useAdmin()
@@ -88,12 +50,10 @@ export function UsersPage() {
   const [viewUser, setViewUser] = useState<AdminUser | null>(null)
   const [assignUser, setAssignUser] = useState<AdminUser | null>(null)
   const [assignRoleId, setAssignRoleId] = useState<AdminRoleId>('sales')
-  const [assignAccess, setAssignAccess] = useState<UserAccess>(defaultAccessForRole('sales'))
   const [inviteName, setInviteName] = useState('')
   const [inviteEmail, setInviteEmail] = useState('')
   const [invitePassword, setInvitePassword] = useState('')
   const [inviteRoleId, setInviteRoleId] = useState<AdminRoleId | ''>('')
-  const [inviteAccess, setInviteAccess] = useState<UserAccess>(defaultAccessForRole(null))
   const [inviteError, setInviteError] = useState('')
   const [inviteNotice, setInviteNotice] = useState('')
   const [copied, setCopied] = useState(false)
@@ -128,7 +88,6 @@ export function UsersPage() {
     setInviteEmail('')
     setInvitePassword('')
     setInviteRoleId('')
-    setInviteAccess(defaultAccessForRole(null))
     setInviteError('')
     setInviteNotice('')
     setCopied(false)
@@ -182,7 +141,7 @@ export function UsersPage() {
       shortId: shortIdFrom(email),
       loginUsername: email,
       password,
-      access: inviteAccess,
+      access: defaultAccessForRole(roleId),
     }
     upsertUser(invited)
     setInviteError('')
@@ -193,7 +152,6 @@ export function UsersPage() {
     setInviteEmail('')
     setInvitePassword('')
     setInviteRoleId('')
-    setInviteAccess(defaultAccessForRole(null))
   }
 
   const markFirstSignIn = (user: AdminUser) => {
@@ -208,7 +166,6 @@ export function UsersPage() {
     const nextRole = user.roleId ?? 'sales'
     setAssignUser(user)
     setAssignRoleId(nextRole)
-    setAssignAccess(user.access ?? defaultAccessForRole(nextRole))
   }
 
   const saveAssignedRole = () => {
@@ -216,7 +173,7 @@ export function UsersPage() {
     upsertUser({
       ...assignUser,
       roleId: assignRoleId,
-      access: assignAccess,
+      access: defaultAccessForRole(assignRoleId),
       status: assignUser.status === 'invited' ? 'active' : assignUser.status,
     })
     setAssignUser(null)
@@ -358,7 +315,7 @@ export function UsersPage() {
                           </Button>
                         ) : null}
                         <Button size="sm" onClick={() => openAssign(user)}>
-                          {user.roleId ? 'Edit access' : 'Assign Role'}
+                          {user.roleId ? 'Change Role' : 'Assign Role'}
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => setViewUser(user)}>
                           View
@@ -461,11 +418,7 @@ export function UsersPage() {
             <Field label="Role" hint="Leave as Assign later to keep them awaiting a role after first sign-in.">
               <TextSelect
                 value={inviteRoleId}
-                onChange={(e) => {
-                  const next = e.target.value as AdminRoleId | ''
-                  setInviteRoleId(next)
-                  setInviteAccess(defaultAccessForRole(next || null))
-                }}
+                onChange={(e) => setInviteRoleId(e.target.value as AdminRoleId | '')}
                 aria-label="Invitee role"
               >
                 <option value="">Assign later</option>
@@ -476,10 +429,13 @@ export function UsersPage() {
                 ))}
               </TextSelect>
             </Field>
-            <div>
-              <p className="mb-2 text-xs font-medium text-slate-600">Permissions</p>
-              <AccessChecklist access={inviteAccess} onChange={setInviteAccess} />
-            </div>
+            <p className="text-xs text-slate-500">
+              Role defaults apply after invite. Review and manage permissions on{' '}
+              <Link className="font-medium text-blue-600 hover:underline" to="/admin/roles">
+                Roles &amp; Permissions
+              </Link>
+              .
+            </p>
             {inviteError ? <p className="text-xs text-rose-600">{inviteError}</p> : null}
             {inviteNotice ? (
               <p className="rounded-md border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
@@ -506,31 +462,28 @@ export function UsersPage() {
         onOpenChange={(open) => {
           if (!open) setAssignUser(null)
         }}
-        title={assignUser?.roleId ? 'Edit access' : 'Assign Role'}
+        title={assignUser?.roleId ? 'Change Role' : 'Assign Role'}
         description={assignUser ? `${assignUser.name} · ${assignUser.email}` : undefined}
         footer={
           <>
             <Button variant="outline" onClick={() => setAssignUser(null)}>
               Cancel
             </Button>
-            <Button onClick={saveAssignedRole}>Save access</Button>
+            <Button onClick={saveAssignedRole}>Save role</Button>
           </>
         }
       >
         {assignUser ? (
           <div className="space-y-4 text-sm text-slate-600">
             <p>
-              Set the system role and permissions for {assignUser.name}. Login username stays{' '}
-              {assignUser.loginUsername || assignUser.email}.
+              Set the system role for {assignUser.name}. Login username stays{' '}
+              {assignUser.loginUsername || assignUser.email}. Permissions follow the role and are
+              managed on Roles &amp; Permissions.
             </p>
             <Field label="System role">
               <TextSelect
                 value={assignRoleId}
-                onChange={(e) => {
-                  const next = e.target.value as AdminRoleId
-                  setAssignRoleId(next)
-                  setAssignAccess(defaultAccessForRole(next))
-                }}
+                onChange={(e) => setAssignRoleId(e.target.value as AdminRoleId)}
                 aria-label="System role"
               >
                 {SYSTEM_ROLES.map((role) => (
@@ -540,13 +493,12 @@ export function UsersPage() {
                 ))}
               </TextSelect>
             </Field>
-            <div>
-              <p className="mb-2 text-xs font-medium text-slate-600">Permissions</p>
-              <AccessChecklist access={assignAccess} onChange={setAssignAccess} />
-            </div>
             <p className="text-xs text-slate-500">
-              Elsa Lam can review role defaults from Roles &amp; Permissions. Per-user edit access
-              saved here applies to this account.
+              Elsa Lam can review permission grants from{' '}
+              <Link className="font-medium text-blue-600 hover:underline" to="/admin/roles">
+                Roles &amp; Permissions
+              </Link>
+              .
             </p>
           </div>
         ) : null}
@@ -584,12 +536,6 @@ export function UsersPage() {
                 </p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Edit permission</p>
-                <p className="mt-1 font-medium text-slate-900">
-                  {viewUser.access?.canEdit ? 'Allowed' : 'Not allowed'}
-                </p>
-              </div>
-              <div>
                 <p className="text-xs text-slate-500">Job title</p>
                 <p className="mt-1 font-medium text-slate-900">{viewUser.jobTitle}</p>
               </div>
@@ -603,7 +549,7 @@ export function UsersPage() {
               setViewUser(null)
               openAssign(viewUser)
             }}>
-              {viewUser.roleId ? 'Edit access' : 'Assign Role'}
+              {viewUser.roleId ? 'Change Role' : 'Assign Role'}
             </Button>
           </div>
         ) : null}

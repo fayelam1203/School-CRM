@@ -44,11 +44,12 @@ describe('Users invite page', () => {
     ).toBeInTheDocument()
     expect(within(drawer).getByLabelText('Invitee password')).toBeInTheDocument()
     expect(within(drawer).getByLabelText('Login username')).toBeInTheDocument()
-    expect(within(drawer).getByLabelText('Edit CRM records')).toBeInTheDocument()
+    expect(within(drawer).queryByLabelText('Edit CRM records')).not.toBeInTheDocument()
+    expect(within(drawer).getByRole('link', { name: 'Roles & Permissions' })).toBeInTheDocument()
     expect(within(drawer).getByRole('button', { name: 'Got it' })).toBeInTheDocument()
   })
 
-  it('invites a user with email login, password and edit permission, then signs in', async () => {
+  it('invites a user with email login and password, then signs in', async () => {
     const user = userEvent.setup()
     renderAt('/admin/users')
 
@@ -57,7 +58,6 @@ describe('Users invite page', () => {
     await user.type(screen.getByLabelText('Invitee work email'), 'jordan.lee@zero2.hk')
     expect(screen.getByLabelText('Login username')).toHaveValue('jordan.lee@zero2.hk')
     await user.type(screen.getByLabelText('Invitee password'), 'JordanLee1')
-    await user.click(screen.getByLabelText('Edit CRM records'))
     await user.click(screen.getByRole('button', { name: 'Send invite' }))
 
     expect(
@@ -75,7 +75,7 @@ describe('Users invite page', () => {
 
     await user.click(within(row as HTMLElement).getByRole('button', { name: 'View' }))
     expect(screen.getByText('Login username')).toBeInTheDocument()
-    expect(screen.getByText('Allowed')).toBeInTheDocument()
+    expect(screen.queryByText('Edit permission')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
@@ -126,5 +126,21 @@ describe('Users invite page', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
+  })
+
+  it('opens Roles & Permissions after admin login', async () => {
+    const user = userEvent.setup()
+    renderAt('/', false)
+
+    await user.type(screen.getByLabelText('Login username'), 'leo.ng@zero2.hk')
+    await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
+
+    await user.click(screen.getByRole('link', { name: 'Admin' }))
+    expect(screen.getByRole('heading', { name: 'Roles & Permissions' })).toBeInTheDocument()
+    await user.click(screen.getAllByRole('link', { name: 'Manage' })[1])
+    expect(screen.getAllByRole('heading', { name: 'Roles & Permissions' }).length).toBeGreaterThan(0)
+    expect(screen.getByText('Permission Matrix')).toBeInTheDocument()
   })
 })
