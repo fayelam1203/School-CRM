@@ -37,8 +37,18 @@ function migrateDemoIdentity(user: AdminUser): AdminUser {
   if (user.id === DEMO_ADMIN_USER_ID) {
     return { ...user, name: DEMO_ADMIN_NAME, email: DEMO_ADMIN_EMAIL }
   }
-  if (user.id === 'u-await-3' && (user.name === 'Elsa Lam' || user.name === 'Arthur Lam')) {
-    return { ...user, name: 'Morgan Lee' }
+  if (
+    user.id === 'u-await-3' &&
+    (user.name === 'Elsa Lam' || user.name === 'Arthur Lam' || user.name === 'Casey Ng')
+  ) {
+    return {
+      ...user,
+      name: 'Morgan Lee',
+      email:
+        user.email === 'elsa.lam@zero2.hk' || user.email === 'casey.ng@zero2.hk'
+          ? 'morgan.lee@zero2.hk'
+          : user.email,
+    }
   }
   return user
 }
