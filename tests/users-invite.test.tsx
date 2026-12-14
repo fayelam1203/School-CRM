@@ -1,0 +1,80 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import App from '../src/App'
+
+function renderAt(path: string) {
+  window.history.pushState({}, 'users', path)
+  return render(<App />)
+}
+
+describe('Users invite page', () => {
+  it('matches the Users capture chrome and onboarding drawer', async () => {
+    const user = userEvent.setup()
+    renderAt('/admin/users')
+
+    expect(screen.getByRole('link', { name: 'Back to Admin' })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { name: 'Users' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Manage CRM users, roles and account access.').length).toBeGreaterThan(0)
+    expect(screen.getByText('Total Users')).toBeInTheDocument()
+    expect(screen.getAllByText('Active').length).toBeGreaterThan(0)
+    expect(screen.getByText('Awaiting Role')).toBeInTheDocument()
+    expect(screen.getByText('Filter users')).toBeInTheDocument()
+    expect(screen.getByLabelText('Filter users')).toBeInTheDocument()
+    expect(screen.queryByText('Arthur Lam')).not.toBeInTheDocument()
+    expect(screen.getByText('Elsa Lam')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Invite User' }))
+
+    const drawer = screen.getByRole('dialog')
+    expect(within(drawer).getAllByText('Invite User').length).toBeGreaterThan(0)
+    expect(within(drawer).getByText('How to onboard a new team member')).toBeInTheDocument()
+    expect(
+      within(drawer).getByText(
+        'Send them the sign-in URL. Ask them to sign up with their work email (password or Google).',
+      ),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByLabelText('Invitee password')).toBeInTheDocument()
+    expect(within(drawer).getByLabelText('Login username')).toBeInTheDocument()
+    expect(within(drawer).getByLabelText('Edit CRM records')).toBeInTheDocument()
+    expect(within(drawer).getByRole('button', { name: 'Got it' })).toBeInTheDocument()
+  })
+
+  it('invites a user with email login, password and edit permission, then signs in', async () => {
+    const user = userEvent.setup()
+    renderAt('/admin/users')
+
+    await user.click(screen.getByRole('button', { name: 'Invite User' }))
+    await user.type(screen.getByLabelText('Invitee name'), 'Jordan Lee')
+    await user.type(screen.getByLabelText('Invitee work email'), 'jordan.lee@zero2.hk')
+    expect(screen.getByLabelText('Login username')).toHaveValue('jordan.lee@zero2.hk')
+    await user.type(screen.getByLabelText('Invitee password'), 'JordanLee1')
+    await user.click(screen.getByLabelText('Edit CRM records'))
+    await user.click(screen.getByRole('button', { name: 'Send invite' }))
+
+    expect(
+      screen.getByText(
+        'Jordan Lee is invited. Login username is jordan.lee@zero2.hk. Share the sign-in URL and the password you set so they can sign in.',
+      ),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Got it' }))
+
+    const row = screen.getByText('Jordan Lee').closest('tr')
+    expect(row).not.toBeNull()
+    expect(within(row as HTMLElement).getByText('invited')).toBeInTheDocument()
+    expect(within(row as HTMLElement).getByText('Awaiting role')).toBeInTheDocument()
+
+    await user.click(within(row as HTMLElement).getByRole('button', { name: 'View' }))
+    expect(screen.getByText('Login username')).toBeInTheDocument()
+    expect(screen.getByText('Allowed')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+
+    await user.click(screen.getByRole('link', { name: 'Sign in' }))
+    await user.type(screen.getByLabelText('Login username'), 'jordan.lee@zero2.hk')
+    await user.type(screen.getByLabelText('Password'), 'JordanLee1')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(screen.getByRole('heading', { name: 'Awaiting role' })).toBeInTheDocument()
+  })
+})

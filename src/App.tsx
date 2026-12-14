@@ -14,6 +14,7 @@ import { ServiceItemsPage } from './pages/admin/ServiceItemsPage'
 import { TermsTemplatesPage } from './pages/admin/TermsTemplatesPage'
 import { UsersPage } from './pages/admin/UsersPage'
 import { Zero2EventsPage } from './pages/admin/Zero2EventsPage'
+import { AwaitingAccessPage } from './pages/AwaitingAccess'
 import { CalendarOperation } from './pages/CalendarOperation'
 import { CalendarTech } from './pages/CalendarTech'
 import { CashflowForecast } from './pages/CashflowForecast'
@@ -21,6 +22,7 @@ import { Clients } from './pages/Clients'
 import { Dashboard } from './pages/Dashboard'
 import { DraftProjects } from './pages/DraftProjects'
 import { Invoices } from './pages/Invoices'
+import { LoginPage } from './pages/Login'
 import { OfficialQuotations } from './pages/OfficialQuotations'
 import { Pipeline } from './pages/Pipeline'
 import { ProjectDetail } from './pages/ProjectDetail'
@@ -34,6 +36,8 @@ export default function App() {
       <AdminProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/awaiting-access" element={<AwaitingAccessPage />} />
             <Route path="/" element={<Dashboard />} />
             <Route path="/pipeline" element={<Pipeline />} />
             <Route path="/pipeline/:projectId" element={<ProjectDetail />} />
