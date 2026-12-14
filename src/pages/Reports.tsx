@@ -4,7 +4,6 @@ import {
   Download,
   FileBarChart,
   LineChart,
-  Sparkles,
   Users,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
@@ -56,12 +55,6 @@ const REPORT_CARDS: ReportCard[] = [
     description: 'Rolling cash projection from quotations, deposits, and operating assumptions.',
     to: '/cashflow-forecast',
     icon: Banknote,
-  },
-  {
-    title: 'Cash Flow Forecast Based on QEF Submission',
-    description: 'QEF-linked cash timing after submission, approval lag, and conversion.',
-    to: '/qef-cashflow-forecast',
-    icon: Sparkles,
   },
 ]
 

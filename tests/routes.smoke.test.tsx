@@ -89,11 +89,17 @@ describe('route smoke', () => {
       'Export Report',
       'Lead Source Performance',
       'Cashflow Forecast',
-      'Cash Flow Forecast Based on QEF Submission',
     ]) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
     }
-    expect(screen.getAllByRole('link', { name: 'Open' })).toHaveLength(7)
+    expect(
+      screen.queryByRole('heading', { name: 'Cash Flow Forecast Based on QEF Submission' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Open' })).toHaveLength(6)
+    expect(
+      [...document.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/qef-cashflow-forecast'),
+    ).toBe(false)
 
     cleanup()
     renderAt('/reports/monthly')
