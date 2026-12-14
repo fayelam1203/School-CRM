@@ -120,6 +120,33 @@ describe('route smoke', () => {
     expect(screen.getByText('Confirmed')).toBeInTheDocument()
     expect(screen.getByText('Milestones this month')).toBeInTheDocument()
     expect(screen.getByText('New leads')).toBeInTheDocument()
+    const captureStages = [
+      'Applied QEF',
+      'Engaged',
+      'Interested',
+      'Lost',
+      'On Hold',
+      'Onboarding / Live',
+      'Proposal Preparation',
+      'QEF Approved, Awaiting Tender',
+      'Verbally Confirmed',
+      'ZERO2 Submitted Tender',
+      'ZERO2 Tender Appointed',
+    ]
+    const monthlyStageCells = [...document.querySelectorAll('table tbody tr td:first-child')].map(
+      (cell) => cell.textContent,
+    )
+    expect(monthlyStageCells).toEqual(captureStages)
+    expect(screen.queryByText('Commercially Confirmed / Won')).not.toBeInTheDocument()
+
+    cleanup()
+    renderAt('/')
+    expect(screen.getByRole('heading', { name: 'Projects by Stage' })).toBeInTheDocument()
+    expect(screen.getByText('Current project distribution across the pipeline')).toBeInTheDocument()
+    const dashboardStages = [...document.querySelectorAll('span.truncate.text-slate-600')].map(
+      (el) => el.textContent,
+    )
+    expect(dashboardStages).toEqual(captureStages)
 
     cleanup()
     renderAt('/reports/weekly')

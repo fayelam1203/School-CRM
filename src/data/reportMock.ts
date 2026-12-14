@@ -42,20 +42,34 @@ export type WeekDayActivity = {
 
 export const REPORT_PICS = ['All PICs', 'Alex Ng', 'Betty Ho', 'Chris Lam', 'Arthur Lam'] as const
 
+/** Capture order for Monthly Pipeline and Dashboard Projects by Stage. */
+export const CAPTURE_STAGE_ORDER = [
+  'Applied QEF',
+  'Engaged',
+  'Interested',
+  'Lost',
+  'On Hold',
+  'Onboarding / Live',
+  'Proposal Preparation',
+  'QEF Approved, Awaiting Tender',
+  'Verbally Confirmed',
+  'ZERO2 Submitted Tender',
+  'ZERO2 Tender Appointed',
+] as const
+
 /** Capture-month overlay so Nov 2026 monthly movement looks populated. */
 export const NOV_2026_STAGE_ROWS = [
+  { stage: 'Applied QEF', count: 2, expected: 870000, qef: 750000, confirmed: 0 },
   { stage: 'Engaged', count: 4, expected: 620000, qef: 180000, confirmed: 0 },
   { stage: 'Interested', count: 5, expected: 910000, qef: 250000, confirmed: 0 },
-  { stage: 'Verbally Confirmed', count: 3, expected: 791000, qef: 200000, confirmed: 0 },
+  { stage: 'Lost', count: 1, expected: 120000, qef: 0, confirmed: 0 },
+  { stage: 'On Hold', count: 2, expected: 635000, qef: 400000, confirmed: 0 },
+  { stage: 'Onboarding / Live', count: 1, expected: 390000, qef: 0, confirmed: 390000 },
   { stage: 'Proposal Preparation', count: 4, expected: 1152200, qef: 350000, confirmed: 0 },
-  { stage: 'Applied QEF', count: 2, expected: 870000, qef: 750000, confirmed: 0 },
   { stage: 'QEF Approved, Awaiting Tender', count: 1, expected: 540000, qef: 400000, confirmed: 0 },
+  { stage: 'Verbally Confirmed', count: 3, expected: 791000, qef: 200000, confirmed: 0 },
   { stage: 'ZERO2 Submitted Tender', count: 1, expected: 390000, qef: 0, confirmed: 0 },
   { stage: 'ZERO2 Tender Appointed', count: 1, expected: 390000, qef: 0, confirmed: 390000 },
-  { stage: 'Commercially Confirmed / Won', count: 2, expected: 665000, qef: 0, confirmed: 665000 },
-  { stage: 'Onboarding / Live', count: 1, expected: 390000, qef: 0, confirmed: 390000 },
-  { stage: 'On Hold', count: 2, expected: 635000, qef: 400000, confirmed: 0 },
-  { stage: 'Lost', count: 1, expected: 120000, qef: 0, confirmed: 0 },
 ]
 
 export const NOV_2026_MILESTONES: ReportMilestone[] = [
