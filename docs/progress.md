@@ -11,6 +11,14 @@
 
 ## Log History
 
+### [2026-12-14 11:45 HKT] - Cashflow Forecast summary cards and filters
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639`
+- **Completed:**
+  - Cashflow Forecast top summary now matches the zero2-school-hub capture, left to right: Expected this month; Deposit expected this month; Expected next 3 months; A/R outstanding; Overdue (red value); Received this month; Unscheduled live quotation amount.
+  - Added Forecast filters (school, Primary PIC, stage, quotation status, payment type, source, horizon, Overdue only, Reset, monthly/detailed CSV).
+  - Demo figures roll up from existing mock invoices, quotations, and projects. QEF Cashflow Forecast keeps the previous horizon KPI cards.
+- **Next Steps:** Review the Cashflow Forecast PR and confirm card order against the hub capture.
+
 ### [2026-12-05 22:31 HKT] - End-of-day session rollup (all 2026-12-05 work)
 - **Repo:** `tong-ho/School-CRM` · **main tip:** `a5f6d6e`
 - **Completed today (landed on main via PRs #1–#7; Origin merge often git-push + close due to token scope):**

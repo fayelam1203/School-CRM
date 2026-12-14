@@ -7,6 +7,7 @@ const ROUTES: Array<{ path: string; heading: string }> = [
   { path: '/pipeline', heading: 'Pipeline' },
   { path: '/quotations', heading: 'Quotations' },
   { path: '/clients', heading: 'Clients' },
+  { path: '/cashflow-forecast', heading: 'Cashflow Forecast' },
   { path: '/admin/dropdowns', heading: 'Dropdown Settings' },
   { path: '/admin/users', heading: 'Users' },
   { path: '/admin/roles', heading: 'Roles & Permissions' },
@@ -75,5 +76,34 @@ describe('route smoke', () => {
     ]) {
       expect(screen.getByText(stage)).toBeInTheDocument()
     }
+  })
+
+  it('shows Cashflow Forecast capture summary cards and forecast filters', () => {
+    renderAt('/cashflow-forecast')
+
+    for (const label of [
+      'Expected this month',
+      'Deposit expected this month',
+      'Expected next 3 months',
+      'A/R outstanding',
+      'Overdue',
+      'Received this month',
+      'Unscheduled live quotation amount',
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument()
+    }
+
+    expect(screen.getByRole('heading', { name: 'Forecast filters' })).toBeInTheDocument()
+    expect(screen.getByLabelText('School')).toBeInTheDocument()
+    expect(screen.getByLabelText('Primary PIC')).toBeInTheDocument()
+    expect(screen.getByLabelText('Stage')).toBeInTheDocument()
+    expect(screen.getByLabelText('Quotation status')).toBeInTheDocument()
+    expect(screen.getByLabelText('Payment type')).toBeInTheDocument()
+    expect(screen.getByLabelText('Source')).toBeInTheDocument()
+    expect(screen.getByLabelText('Horizon')).toBeInTheDocument()
+    expect(screen.getByLabelText('Overdue only')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Reset/ }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /Monthly summary CSV/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Detailed forecast CSV/ })).toBeInTheDocument()
   })
 })

@@ -5,7 +5,7 @@ export function CashflowForecast() {
     <CashflowWorkspace
       mode="general"
       title="Cashflow Forecast"
-      description="Rolling monthly projections, assumption parameters, charts, and reconciliation"
+      description="Expected deposits, scheduled payments and invoiced A/R by month. Figures never double-count: a planned amount moves to A/R once invoiced, and to Actual Received once paid."
     />
   )
 }
