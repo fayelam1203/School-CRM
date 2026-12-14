@@ -58,13 +58,6 @@ export const NOV_2026_STAGE_ROWS = [
   { stage: 'Lost', count: 1, expected: 120000, qef: 0, confirmed: 0 },
 ]
 
-export const NOV_2026_KPIS = {
-  projectsCreated: 8,
-  qefSubmissions: 3,
-  qefApprovals: 2,
-  commerciallyWon: 2,
-}
-
 export const NOV_2026_MILESTONES: ReportMilestone[] = [
   {
     id: 'nl-1',
@@ -244,13 +237,6 @@ export const WEEK_PROJECTS: ReportLead[] = [
     leadSource: 'Upsell',
   },
 ]
-
-export const DEC_2026_KPIS = {
-  projectsCreated: 6,
-  qefSubmissions: 2,
-  qefApprovals: 1,
-  commerciallyWon: 1,
-}
 
 export const DEC_2026_MILESTONES: ReportMilestone[] = [
   {

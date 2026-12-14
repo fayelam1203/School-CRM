@@ -10,9 +10,7 @@ import { AppShell } from '../../components/layout/AppShell'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import {
-  DEC_2026_KPIS,
   DEC_2026_MILESTONES,
-  NOV_2026_KPIS,
   NOV_2026_MILESTONES,
   NOV_2026_STAGE_ROWS,
   type ReportMilestone,
@@ -63,16 +61,15 @@ export function MonthlyPipelineReport() {
 
   const rows = useMemo(() => stageRows(period), [period])
   const milestones = useMemo(() => milestonesFor(period), [period])
-  const kpis = useMemo(() => {
-    if (period === '2026-11') return NOV_2026_KPIS
-    if (period === '2026-12') return DEC_2026_KPIS
-    return {
+  const kpis = useMemo(
+    () => ({
       projectsCreated: milestones.filter((m) => m.group === 'New leads').length,
       qefSubmissions: milestones.filter((m) => m.group === 'QEF submissions').length,
       qefApprovals: milestones.filter((m) => m.group === 'QEF approvals').length,
       commerciallyWon: milestones.filter((m) => m.group === 'Commercially won').length,
-    }
-  }, [period, milestones])
+    }),
+    [milestones],
+  )
 
   return (
     <AppShell
