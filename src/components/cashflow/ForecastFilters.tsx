@@ -47,7 +47,7 @@ export function ForecastFiltersBar({
           </span>
         </div>
 
-        <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <label className="space-y-1">
             <span className="text-xs font-medium text-slate-500">School</span>
             <select
@@ -160,7 +160,10 @@ export function ForecastFiltersBar({
             </select>
           </label>
 
-          <label className="space-y-1">
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="w-44 space-y-1">
             <span className="text-xs font-medium text-slate-500">Horizon</span>
             <select
               className={selectClass}
@@ -174,33 +177,27 @@ export function ForecastFiltersBar({
               ))}
             </select>
           </label>
-
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex h-9 items-center gap-2 text-sm text-slate-700">
-              <input
-                type="checkbox"
-                checked={filters.overdueOnly}
-                onChange={(e) => onChange({ overdueOnly: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-              />
-              Overdue only
-            </label>
-            <Button size="sm" variant="ghost" onClick={onReset}>
-              <RotateCcw className="h-4 w-4" />
-              Reset
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-2">
-            <Button size="sm" variant="outline" onClick={onMonthlyCsv}>
-              <Download className="h-4 w-4" />
-              Monthly summary CSV
-            </Button>
-            <Button size="sm" variant="outline" onClick={onDetailedCsv}>
-              <Download className="h-4 w-4" />
-              Detailed forecast CSV
-            </Button>
-          </div>
+          <label className="flex h-9 items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={filters.overdueOnly}
+              onChange={(e) => onChange({ overdueOnly: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            />
+            Overdue only
+          </label>
+          <Button size="sm" variant="ghost" onClick={onReset}>
+            <RotateCcw className="h-4 w-4" />
+            Reset
+          </Button>
+          <Button size="sm" variant="outline" onClick={onMonthlyCsv}>
+            <Download className="h-4 w-4" />
+            Monthly summary CSV
+          </Button>
+          <Button size="sm" variant="outline" onClick={onDetailedCsv}>
+            <Download className="h-4 w-4" />
+            Detailed forecast CSV
+          </Button>
         </div>
       </CardBody>
     </Card>

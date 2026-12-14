@@ -105,7 +105,7 @@ describe('route smoke', () => {
       'Received this month',
       'Unscheduled live quotation amount',
     ]) {
-      expect(screen.getByText(label)).toBeInTheDocument()
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0)
     }
 
     expect(screen.queryByRole('heading', { name: 'Assumption parameters' })).not.toBeInTheDocument()
@@ -124,5 +124,18 @@ describe('route smoke', () => {
     expect(screen.getAllByRole('button', { name: /Reset/ }).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /Monthly summary CSV/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Detailed forecast CSV/ })).toBeInTheDocument()
+    expect(screen.getByText('12 month window')).toBeInTheDocument()
+    expect(screen.getAllByText('Expected Deposit').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Expected Other').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Invoiced A/R').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Actual Received').length).toBeGreaterThan(0)
+    expect(screen.getByRole('columnheader', { name: 'Remaining Expected' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Open Invoices' })).toBeInTheDocument()
+    expect(screen.getAllByText('Overdue').length).toBeGreaterThan(1)
+    expect(screen.getAllByText(/HK\$204,340/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/HK\$4,460,100/)).toBeInTheDocument()
+    expect(screen.queryByText('Closing cash trajectory')).not.toBeInTheDocument()
+    expect(screen.queryByText('Assumption parameters')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
   })
 })

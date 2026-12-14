@@ -11,6 +11,11 @@
 
 ## Log History
 
+### [2026-12-14 21:05 HKT] - Cashflow Forecast capture revise
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
+- **Completed:** Cashflow Forecast matches the new captures: 7 summary cards, Forecast filters, Rolling monthly cashflow chart with the four legend series, and the monthly table starting with an Overdue row. Demo figures show overdue A/R HK$204,340 and unscheduled live quotations HK$4,460,100.
+- **Next Steps:** Tong review via Try Live.
+
 ### [2026-12-14 16:00 HKT] - Rename rolling chart title
 - **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
 - **Completed:** Cashflow Forecast chart title is exactly `Rolling monthly cashflow`.
