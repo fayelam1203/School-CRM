@@ -203,7 +203,7 @@ export function buildCaptureCashflowView(
   const months: CaptureMonthRow[] = []
   const cursor = new Date(asOf.getFullYear(), asOf.getMonth(), 1)
   for (let i = 0; i < filters.horizonMonths; i += 1) {
-    const label = cursor.toLocaleDateString('en-HK', { month: 'short', year: 'numeric' })
+    const label = cursor.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`
     months.push(emptyMonth(key, label))
     cursor.setMonth(cursor.getMonth() + 1)
