@@ -180,6 +180,6 @@ describe('route smoke', () => {
     expect(screen.getAllByText('Alex Ng').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Betty Ho').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Chris Lam').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Arthur Lam').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Elsa Lam').length).toBeGreaterThan(0)
   })
 })

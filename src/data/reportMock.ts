@@ -40,7 +40,7 @@ export type WeekDayActivity = {
   qefApps: number
 }
 
-export const REPORT_PICS = ['All PICs', 'Alex Ng', 'Betty Ho', 'Chris Lam', 'Arthur Lam'] as const
+export const REPORT_PICS = ['All PICs', 'Alex Ng', 'Betty Ho', 'Chris Lam', 'Elsa Lam'] as const
 
 /** Capture order for Monthly Pipeline and Dashboard Projects by Stage. */
 export const CAPTURE_STAGE_ORDER = [
@@ -109,7 +109,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     id: 'nl-5',
     title: 'Library AV Refresh',
     school: '保良局朱正賢小學',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     date: '2026-11-24',
     group: 'New leads',
   },
@@ -181,7 +181,7 @@ export const WEEK_EVENTS: ReportEvent[] = [
     date: '2026-12-16',
     category: 'Meeting',
     school: 'PLK Chu Ching Yen Primary School',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     time: '11:00',
   },
   {
@@ -208,7 +208,7 @@ export const WEEK_EVENTS: ReportEvent[] = [
     date: '2026-12-18',
     category: 'Meeting',
     school: 'Buddhist Mau Fung Memorial College',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     time: '15:00',
   },
 ]
@@ -230,7 +230,7 @@ export const WEEK_PROJECTS: ReportLead[] = [
     id: 'wp-2',
     title: 'Coding Club Starter Pack',
     school: 'PLK Chu Ching Yen Primary School',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     date: '2026-12-16',
     expectedHkd: 86000,
     qefHkd: 0,
@@ -265,7 +265,7 @@ export const DEC_2026_MILESTONES: ReportMilestone[] = [
     id: 'dl-2',
     title: 'Coding Club Starter Pack',
     school: 'PLK Chu Ching Yen Primary School',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     date: '2026-12-16',
     group: 'New leads',
   },
@@ -307,10 +307,10 @@ export const WEEK_DAY_ACTIVITY: WeekDayActivity[] = [
   { date: '2026-12-14', pic: 'Alex Ng', opps: 1, tasksCreated: 2, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
   { date: '2026-12-15', pic: 'Chris Lam', opps: 0, tasksCreated: 1, tasksCompleted: 2, qefSubs: 0, qefApps: 0 },
   { date: '2026-12-15', pic: 'Betty Ho', opps: 0, tasksCreated: 1, tasksCompleted: 0, qefSubs: 1, qefApps: 0 },
-  { date: '2026-12-16', pic: 'Arthur Lam', opps: 1, tasksCreated: 2, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
+  { date: '2026-12-16', pic: 'Elsa Lam', opps: 1, tasksCreated: 2, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
   { date: '2026-12-17', pic: 'Betty Ho', opps: 1, tasksCreated: 1, tasksCompleted: 2, qefSubs: 0, qefApps: 1 },
   { date: '2026-12-18', pic: 'Alex Ng', opps: 0, tasksCreated: 1, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
-  { date: '2026-12-18', pic: 'Arthur Lam', opps: 0, tasksCreated: 1, tasksCompleted: 0, qefSubs: 1, qefApps: 0 },
+  { date: '2026-12-18', pic: 'Elsa Lam', opps: 0, tasksCreated: 1, tasksCompleted: 0, qefSubs: 1, qefApps: 0 },
 ]
 
 export const LEAD_SOURCE_ROWS = [
@@ -326,6 +326,6 @@ export const LEAD_SOURCE_ROWS = [
 export const PIC_SCORECARD = [
   { pic: 'Betty Ho', live: 4, created: 3, won: 1, events: 6, pipelineHkd: 1516500 },
   { pic: 'Alex Ng', live: 3, created: 2, won: 1, events: 5, pipelineHkd: 965000 },
-  { pic: 'Arthur Lam', live: 2, created: 2, won: 0, events: 4, pipelineHkd: 710200 },
+  { pic: 'Elsa Lam', live: 2, created: 2, won: 0, events: 4, pipelineHkd: 710200 },
   { pic: 'Chris Lam', live: 2, created: 1, won: 0, events: 3, pipelineHkd: 245000 },
 ]

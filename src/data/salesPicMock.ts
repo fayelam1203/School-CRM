@@ -1,4 +1,4 @@
-export const DASHBOARD_PICS = ['Alex Ng', 'Betty Ho', 'Chris Lam', 'Arthur Lam'] as const
+export const DASHBOARD_PICS = ['Alex Ng', 'Betty Ho', 'Chris Lam', 'Elsa Lam'] as const
 export type DashboardPic = (typeof DASHBOARD_PICS)[number]
 
 export type SalesTimeView = 'weekly' | 'monthly' | 'quarterly' | 'lifetime'
@@ -80,7 +80,7 @@ export const SALES_LEADS: SalesLead[] = [
     id: 'sl-2',
     school: 'PLK Chu Ching Yen Primary School',
     title: 'Coding Club Starter Pack',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     leadDate: '2026-12-16',
     stage: 'Interested',
     qefType: 'N/A',
@@ -208,7 +208,7 @@ export const SALES_MEETINGS: SalesMeeting[] = [
     date: '2026-12-16',
     school: 'PLK Chu Ching Yen Primary School',
     type: 'New Lead',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     project: 'Coding Club Starter Pack',
     expectedHkd: 86000,
     qefType: 'N/A',
@@ -386,7 +386,7 @@ export const FOLLOW_UP_HEALTH: FollowUpRow[] = [
     avgOverdueDays: null,
   },
   {
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     scheduledOpen: 3,
     overdue: 1,
     dueToday: 0,
@@ -401,5 +401,5 @@ export const TASK_DONE_BY_PIC: Record<DashboardPic, number> = {
   'Betty Ho': 4,
   'Alex Ng': 3,
   'Chris Lam': 2,
-  'Arthur Lam': 2,
+  'Elsa Lam': 2,
 }
