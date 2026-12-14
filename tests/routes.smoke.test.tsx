@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
+import { signInAsAdmin } from './auth-helpers'
 
 const ROUTES: Array<{ path: string; heading: string }> = [
   { path: '/', heading: 'Dashboard' },
@@ -13,6 +14,7 @@ const ROUTES: Array<{ path: string; heading: string }> = [
 ]
 
 function renderAt(path: string) {
+  signInAsAdmin()
   window.history.pushState({}, 'smoke', path)
   return render(<App />)
 }

@@ -1,37 +1,35 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { Field, TextInput } from '../components/ui/Field'
-import { useAdmin } from '../context/AdminContext'
-import { findUserByLogin, saveSession } from '../data/userAccess'
+import { useAuth } from '../context/AuthContext'
+import { DEMO_SEED_PASSWORD } from '../data/userAccess'
 
 export function LoginPage() {
-  const { users, upsertUser } = useAdmin()
+  const { session, currentUser, signIn } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
+  if (session && currentUser) {
+    return <Navigate to={currentUser.roleId ? '/' : '/awaiting-access'} replace />
+  }
+
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    const user = findUserByLogin(users, username)
-    if (!user || user.password !== password) {
-      setError('Email or password is incorrect.')
+    const result = signIn(username, password)
+    if (!result.ok) {
+      setError(result.error)
       return
     }
-    if (user.status === 'disabled') {
-      setError('This account is disabled.')
+    const from = (location.state as { from?: string } | null)?.from
+    if (!result.user.roleId) {
+      navigate('/awaiting-access', { replace: true })
       return
     }
-
-    const signedIn = {
-      ...user,
-      status: user.status === 'invited' ? ('active' as const) : user.status,
-      lastActive: new Date().toISOString(),
-    }
-    upsertUser(signedIn)
-    saveSession({ userId: signedIn.id, email: signedIn.email })
-    navigate(signedIn.roleId ? '/' : '/awaiting-access')
+    navigate(from && from !== '/login' ? from : '/', { replace: true })
   }
 
   return (
@@ -43,7 +41,7 @@ export function LoginPage() {
         <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">ZERO2 CRM</p>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">Sign in</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Use the invited work email as the login username, then enter the password set by an admin.
+          Use your work email as the login username, then enter the password set by an admin.
         </p>
         <div className="mt-5 space-y-3">
           <Field label="Login username (email)">
@@ -71,11 +69,7 @@ export function LoginPage() {
           </Button>
         </div>
         <p className="mt-4 text-xs text-slate-500">
-          Demo sign-in uses the local Users list. Return to{' '}
-          <Link className="font-medium text-blue-600 hover:underline" to="/admin/users">
-            Users
-          </Link>
-          .
+          Demo admin: leo.ng@zero2.hk / {DEMO_SEED_PASSWORD}
         </p>
       </form>
     </div>

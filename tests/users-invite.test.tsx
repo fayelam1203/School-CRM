@@ -2,13 +2,21 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from '../src/App'
+import { signInAsAdmin } from './auth-helpers'
 
-function renderAt(path: string) {
+function renderAt(path: string, signedIn = true) {
+  if (signedIn) signInAsAdmin()
   window.history.pushState({}, 'users', path)
   return render(<App />)
 }
 
 describe('Users invite page', () => {
+  it('sends signed-out visitors to the login page', () => {
+    renderAt('/admin/users', false)
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.queryByText('Filter users')).not.toBeInTheDocument()
+  })
+
   it('matches the Users capture chrome and onboarding drawer', async () => {
     const user = userEvent.setup()
     renderAt('/admin/users')
@@ -70,11 +78,31 @@ describe('Users invite page', () => {
     expect(screen.getByText('Allowed')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
-    await user.click(screen.getByRole('link', { name: 'Sign in' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+
     await user.type(screen.getByLabelText('Login username'), 'jordan.lee@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'JordanLee1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     expect(screen.getByRole('heading', { name: 'Awaiting role' })).toBeInTheDocument()
+  })
+
+  it('lets a demo admin sign in and blocks a sales user from Admin', async () => {
+    const user = userEvent.setup()
+    renderAt('/', false)
+
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Login username'), 'leo.ng@zero2.hk')
+    await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
+
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    await user.type(screen.getByLabelText('Login username'), 'sam.ho@zero2.hk')
+    await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
   })
 })
