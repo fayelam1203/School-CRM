@@ -59,3 +59,15 @@ export function findUserByLogin(users: AdminUser[], username: string) {
     (user) => user.loginUsername.toLowerCase() === q || user.email.toLowerCase() === q,
   )
 }
+
+export function isValidWorkEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+export function shortIdFrom(value: string) {
+  let hash = 0
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0
+  }
+  return hash.toString(16).padStart(8, '0').slice(0, 8)
+}

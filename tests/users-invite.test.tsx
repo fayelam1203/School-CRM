@@ -88,6 +88,28 @@ describe('Users invite page', () => {
     expect(screen.getByRole('heading', { name: 'Awaiting role' })).toBeInTheDocument()
   })
 
+  it('lets a new person sign up, then sign in to awaiting role', async () => {
+    const user = userEvent.setup()
+    renderAt('/login', false)
+
+    await user.click(screen.getByRole('link', { name: 'Sign up' }))
+    expect(screen.getByRole('heading', { name: 'Sign up' })).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Full name'), 'Priya Wong')
+    await user.type(screen.getByLabelText('Work email'), 'priya.wong@zero2.hk')
+    await user.type(screen.getByLabelText('Password'), 'PriyaWong1')
+    await user.type(screen.getByLabelText('Confirm password'), 'PriyaWong1')
+    await user.click(screen.getByRole('button', { name: 'Sign up' }))
+
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByText('Account created. Sign in with your email and password.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Login username')).toHaveValue('priya.wong@zero2.hk')
+
+    await user.type(screen.getByLabelText('Password'), 'PriyaWong1')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByRole('heading', { name: 'Awaiting role' })).toBeInTheDocument()
+  })
+
   it('lets a demo admin sign in and blocks a sales user from Admin', async () => {
     const user = userEvent.setup()
     renderAt('/', false)

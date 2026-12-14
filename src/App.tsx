@@ -25,6 +25,7 @@ import { Dashboard } from './pages/Dashboard'
 import { DraftProjects } from './pages/DraftProjects'
 import { Invoices } from './pages/Invoices'
 import { LoginPage } from './pages/Login'
+import { SignUpPage } from './pages/SignUp'
 import { OfficialQuotations } from './pages/OfficialQuotations'
 import { Pipeline } from './pages/Pipeline'
 import { ProjectDetail } from './pages/ProjectDetail'
@@ -40,6 +41,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignUpPage />} />
               <Route element={<RequireAuth allowAwaiting />}>
                 <Route path="/awaiting-access" element={<AwaitingAccessPage />} />
               </Route>

@@ -8,9 +8,12 @@ import {
 import { useAdmin } from './AdminContext'
 import type { AdminUser } from '../data/adminMock'
 import {
+  defaultAccessForRole,
   findUserByLogin,
+  isValidWorkEmail,
   loadSession,
   saveSession,
+  shortIdFrom,
   type CrmSession,
 } from '../data/userAccess'
 
@@ -18,6 +21,11 @@ interface AuthContextValue {
   session: CrmSession | null
   currentUser: AdminUser | null
   signIn: (username: string, password: string) => { ok: true; user: AdminUser } | { ok: false; error: string }
+  signUp: (input: {
+    name: string
+    email: string
+    password: string
+  }) => { ok: true; email: string } | { ok: false; error: string }
   signOut: () => void
 }
 
@@ -54,6 +62,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         saveSession(nextSession)
         setSession(nextSession)
         return { ok: true, user: signedIn }
+      },
+      signUp: ({ name, email, password }) => {
+        const trimmedName = name.trim()
+        const normalizedEmail = email.trim().toLowerCase()
+        if (!trimmedName) return { ok: false, error: 'Enter your name.' }
+        if (!isValidWorkEmail(normalizedEmail)) {
+          return { ok: false, error: 'Enter a valid work email. The email is the login username.' }
+        }
+        if (password.length < 8) {
+          return { ok: false, error: 'Choose a password of at least 8 characters.' }
+        }
+        if (findUserByLogin(users, normalizedEmail)) {
+          return { ok: false, error: 'That email already has an account. Sign in instead.' }
+        }
+        upsertUser({
+          id: `u-signup-${Date.now()}`,
+          name: trimmedName,
+          email: normalizedEmail,
+          jobTitle: '—',
+          roleId: null,
+          status: 'invited',
+          lastActive: null,
+          shortId: shortIdFrom(normalizedEmail),
+          loginUsername: normalizedEmail,
+          password,
+          access: defaultAccessForRole(null),
+        })
+        return { ok: true, email: normalizedEmail }
       },
       signOut: () => {
         saveSession(null)
