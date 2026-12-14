@@ -53,13 +53,24 @@ export function weekdaysMonFri(weekStartMonday: string) {
   return [0, 1, 2, 3, 4].map((i) => addDaysIso(weekStartMonday, i))
 }
 
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
 export function formatMonthLabel(yearMonth: string) {
   const [year, month] = yearMonth.split('-').map(Number)
-  return new Date(Date.UTC(year, (month ?? 1) - 1, 1)).toLocaleDateString('en-GB', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  return `${MONTH_NAMES[(month ?? 1) - 1]} ${year}`
 }
 
 export function shiftYearMonth(yearMonth: string, delta: number) {
@@ -69,20 +80,14 @@ export function shiftYearMonth(yearMonth: string, delta: number) {
 }
 
 export function formatWeekRange(weekStartMonday: string) {
-  const weekEnd = addDaysIso(weekStartMonday, 6)
+  const friday = addDaysIso(weekStartMonday, 4)
   const start = parseIsoDate(weekStartMonday)
-  const end = parseIsoDate(weekEnd)
-  const startLabel = start.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-  const endLabel = end.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  const end = parseIsoDate(friday)
+  const startLabel = `${start.toLocaleString('en', { month: 'short', timeZone: 'UTC' })} ${start.getUTCDate()}`
+  const endLabel =
+    start.getUTCMonth() === end.getUTCMonth()
+      ? `${end.getUTCDate()}, ${end.getUTCFullYear()}`
+      : `${end.toLocaleString('en', { month: 'short', timeZone: 'UTC' })} ${end.getUTCDate()}, ${end.getUTCFullYear()}`
   return `${startLabel} – ${endLabel}`
 }
 

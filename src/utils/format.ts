@@ -6,6 +6,11 @@ export function formatHkd(amount: number): string {
   }).format(amount)
 }
 
+export function formatHubHkd(amount: number | null | undefined) {
+  if (amount == null) return '—'
+  return `HK$${Math.round(amount).toLocaleString()}`
+}
+
 export function formatDate(iso: string): string {
   if (!iso) return '—'
   const date = new Date(iso)

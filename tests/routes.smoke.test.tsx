@@ -12,7 +12,7 @@ const ROUTES: Array<{ path: string; heading: string }> = [
   { path: '/admin/roles', heading: 'Roles & Permissions' },
   { path: '/reports', heading: 'Reports' },
   { path: '/reports/weekly', heading: 'Weekly Activity' },
-  { path: '/reports/monthly', heading: 'Monthly Pipeline Movement' },
+  { path: '/reports/monthly', heading: 'Monthly Pipeline' },
 ]
 
 function renderAt(path: string) {
@@ -81,6 +81,7 @@ describe('route smoke', () => {
   })
 
   it('shows Reports hub cards and capture layout on monthly/weekly pages', () => {
+    cleanup()
     renderAt('/reports')
     for (const title of [
       'Weekly Activity',
@@ -96,6 +97,7 @@ describe('route smoke', () => {
       screen.queryByRole('heading', { name: 'Cash Flow Forecast Based on QEF Submission' }),
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
+    expect(screen.getByText('Management reporting and exports.')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Open' })).toHaveLength(6)
     expect(
       [...document.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/qef-cashflow-forecast'),
@@ -103,24 +105,31 @@ describe('route smoke', () => {
 
     cleanup()
     renderAt('/reports/monthly')
-    expect(screen.getAllByText('Nov 2026').length).toBeGreaterThan(0)
+    expect(screen.getByText('Reporting period')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'This month' })).toBeInTheDocument()
+    expect(screen.getByText('Hong Kong Time')).toBeInTheDocument()
     expect(screen.getByText('Projects created')).toBeInTheDocument()
-    expect(screen.getByText('QEF submissions')).toBeInTheDocument()
-    expect(screen.getByText('QEF approvals')).toBeInTheDocument()
-    expect(screen.getByText('Commercially won')).toBeInTheDocument()
+    expect(screen.getAllByText('QEF submissions').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('QEF approvals').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Commercially won').length).toBeGreaterThan(0)
+    expect(screen.getByText('Project status summary')).toBeInTheDocument()
     expect(screen.getByText('Stage')).toBeInTheDocument()
     expect(screen.getByText('Count')).toBeInTheDocument()
     expect(screen.getByText('Expected')).toBeInTheDocument()
     expect(screen.getAllByText('QEF').length).toBeGreaterThan(0)
     expect(screen.getByText('Confirmed')).toBeInTheDocument()
-    expect(screen.getByText('NEW LEADS')).toBeInTheDocument()
+    expect(screen.getByText('Milestones this month')).toBeInTheDocument()
+    expect(screen.getByText('New leads')).toBeInTheDocument()
 
     cleanup()
     renderAt('/reports/weekly')
     expect(screen.getByRole('button', { name: 'This week' })).toBeInTheDocument()
     expect(screen.getByText('Primary PIC')).toBeInTheDocument()
     expect(screen.getByText('Events by day')).toBeInTheDocument()
+    expect(screen.getByText('Monday to Friday activity in Hong Kong time')).toBeInTheDocument()
+    expect(screen.getAllByText('Tasks created').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Tasks completed').length).toBeGreaterThan(0)
     expect(screen.getByText('Projects created this week')).toBeInTheDocument()
+    expect(screen.getAllByText(/Opps created:/).length).toBe(5)
   })
 })

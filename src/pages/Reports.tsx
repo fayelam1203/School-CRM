@@ -1,13 +1,6 @@
-import {
-  Banknote,
-  CalendarDays,
-  Download,
-  FileBarChart,
-  LineChart,
-  Users,
-} from 'lucide-react'
-import type { ComponentType } from 'react'
-import { Link } from 'react-router-dom'
+import { CalendarDays, ChartPie, Download, LineChart, TrendingUp, Users } from 'lucide-react'
+import type { ComponentType, KeyboardEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { Button } from '../components/ui/Button'
 import { Card, CardBody } from '../components/ui/Card'
@@ -17,74 +10,112 @@ type ReportCard = {
   description: string
   to: string
   icon: ComponentType<{ className?: string }>
+  iconClass: string
 }
 
 const REPORT_CARDS: ReportCard[] = [
   {
     title: 'Weekly Activity',
-    description: 'Week range, PIC filter, events by day, and projects created this week.',
+    description: 'Every activity, stage change, task and QEF milestone grouped Monday to Friday.',
     to: '/reports/weekly',
     icon: CalendarDays,
+    iconClass: 'bg-blue-50 text-blue-700 ring-blue-600/10',
   },
   {
     title: 'Monthly Pipeline Movement',
-    description: 'Month KPIs, stage summary, and milestone lists for new leads and QEF movement.',
+    description: 'Stage-to-stage movement, QEF milestones and net active change by month.',
     to: '/reports/monthly',
-    icon: FileBarChart,
+    icon: TrendingUp,
+    iconClass: 'bg-sky-50 text-sky-700 ring-slate-200',
   },
   {
     title: 'Sales PIC Performance',
-    description: 'Live deals, wins, and pipeline value by primary person-in-charge.',
-    to: '/reports/pic',
+    description: 'Sales activity, pipeline value and commercial results by Primary PIC.',
+    to: '/reports/sales',
     icon: Users,
+    iconClass: 'bg-emerald-50 text-emerald-700 ring-slate-200',
   },
   {
     title: 'Export Report',
-    description: 'Download pipeline, weekly, monthly, and lead-source CSVs for sharing.',
+    description:
+      'Download filtered CRM records (Projects, Schools, Contacts, Activities, Tasks, Stage History) as CSV.',
     to: '/reports/export',
     icon: Download,
+    iconClass: 'bg-slate-100 text-slate-700 ring-slate-200',
   },
   {
     title: 'Lead Source Performance',
-    description: 'Lead volume, conversion, and pipeline value by source channel.',
+    description:
+      '銷售線索來源分析 — Project distribution by Lead Source, ZERO2 Event and External Partner performance, and Lead Source data completeness.',
     to: '/reports/lead-source',
-    icon: LineChart,
+    icon: ChartPie,
+    iconClass: 'bg-sky-50 text-sky-700 ring-slate-200',
   },
   {
     title: 'Cashflow Forecast',
-    description: 'Rolling cash projection from quotations, deposits, and operating assumptions.',
+    description: 'Expected deposits, scheduled payments, invoiced A/R and actual receipts by month.',
     to: '/cashflow-forecast',
-    icon: Banknote,
+    icon: LineChart,
+    iconClass: 'bg-amber-50 text-amber-700 ring-slate-200',
   },
 ]
 
+function ReportHubCard({ card }: { card: ReportCard }) {
+  const navigate = useNavigate()
+  const Icon = card.icon
+
+  const open = () => navigate(card.to)
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      open()
+    }
+  }
+
+  return (
+    <Card
+      className="group h-full cursor-pointer transition hover:border-slate-300 hover:shadow-md"
+      // keyboard access for the whole card, matching the hub
+    >
+      <div
+        role="link"
+        tabIndex={0}
+        onClick={open}
+        onKeyDown={onKeyDown}
+        className="h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/35"
+      >
+        <CardBody className="flex h-full flex-col p-5">
+          <div className="mt-8 flex items-center gap-3.5">
+            <div
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ring-1 ring-inset transition-transform group-hover:scale-[1.04] ${card.iconClass}`}
+            >
+              <Icon className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-[15px] font-semibold leading-snug text-slate-900">{card.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{card.description}</p>
+            </div>
+          </div>
+          <div className="mt-auto flex justify-end pt-5">
+            <Button asChild size="sm">
+              <Link to={card.to} onClick={(event) => event.stopPropagation()}>
+                Open
+              </Link>
+            </Button>
+          </div>
+        </CardBody>
+      </div>
+    </Card>
+  )
+}
+
 export function Reports() {
   return (
-    <AppShell
-      title="Reports"
-      description="Open a report to review weekly activity, pipeline movement, and forecasts."
-      actions={<span />}
-    >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {REPORT_CARDS.map((card) => {
-          const Icon = card.icon
-          return (
-            <Card key={card.title} className="flex flex-col">
-              <CardBody className="flex flex-1 flex-col gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-base font-semibold text-slate-900">{card.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{card.description}</p>
-                </div>
-                <Button asChild size="sm" className="w-fit">
-                  <Link to={card.to}>Open</Link>
-                </Button>
-              </CardBody>
-            </Card>
-          )
-        })}
+    <AppShell title="Reports" description="Management reporting and exports." actions={<span />}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {REPORT_CARDS.map((card) => (
+          <ReportHubCard key={card.title} card={card} />
+        ))}
       </div>
     </AppShell>
   )

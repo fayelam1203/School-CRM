@@ -27,7 +27,17 @@ export type ReportMilestone = {
   school: string
   pic: string
   date: string
-  group: 'NEW LEADS' | 'QEF SUBMISSIONS' | 'QEF APPROVALS' | 'COMMERCIALLY WON'
+  group: 'New leads' | 'QEF submissions' | 'QEF approvals' | 'Commercially won'
+}
+
+export type WeekDayActivity = {
+  date: string
+  pic: string
+  opps: number
+  tasksCreated: number
+  tasksCompleted: number
+  qefSubs: number
+  qefApps: number
 }
 
 export const REPORT_PICS = ['All PICs', 'Alex Ng', 'Betty Ho', 'Chris Lam', 'Arthur Lam'] as const
@@ -62,7 +72,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '佛教茂峰法師紀念中學',
     pic: 'Betty Ho',
     date: '2026-11-05',
-    group: 'NEW LEADS',
+    group: 'New leads',
   },
   {
     id: 'nl-2',
@@ -70,7 +80,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '東華三院中學',
     pic: 'Betty Ho',
     date: '2026-11-02',
-    group: 'NEW LEADS',
+    group: 'New leads',
   },
   {
     id: 'nl-3',
@@ -78,7 +88,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: 'ZERO2 Partner Co',
     pic: 'Alex Ng',
     date: '2026-11-18',
-    group: 'NEW LEADS',
+    group: 'New leads',
   },
   {
     id: 'nl-4',
@@ -86,7 +96,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '香港青年協會',
     pic: 'Chris Lam',
     date: '2026-11-21',
-    group: 'NEW LEADS',
+    group: 'New leads',
   },
   {
     id: 'nl-5',
@@ -94,7 +104,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '保良局朱正賢小學',
     pic: 'Arthur Lam',
     date: '2026-11-24',
-    group: 'NEW LEADS',
+    group: 'New leads',
   },
   {
     id: 'qs-1',
@@ -102,7 +112,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '東華三院中學',
     pic: 'Betty Ho',
     date: '2026-11-08',
-    group: 'QEF SUBMISSIONS',
+    group: 'QEF submissions',
   },
   {
     id: 'qs-2',
@@ -110,7 +120,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '聖公會小學',
     pic: 'Alex Ng',
     date: '2026-11-14',
-    group: 'QEF SUBMISSIONS',
+    group: 'QEF submissions',
   },
   {
     id: 'qa-1',
@@ -118,7 +128,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '東華三院中學',
     pic: 'Betty Ho',
     date: '2026-11-20',
-    group: 'QEF APPROVALS',
+    group: 'QEF approvals',
   },
   {
     id: 'cw-1',
@@ -126,7 +136,7 @@ export const NOV_2026_MILESTONES: ReportMilestone[] = [
     school: '東華三院中學',
     pic: 'Betty Ho',
     date: '2026-11-27',
-    group: 'COMMERCIALLY WON',
+    group: 'Commercially won',
   },
 ]
 
@@ -233,6 +243,74 @@ export const WEEK_PROJECTS: ReportLead[] = [
     stage: 'Proposal Preparation',
     leadSource: 'Upsell',
   },
+]
+
+export const DEC_2026_KPIS = {
+  projectsCreated: 6,
+  qefSubmissions: 2,
+  qefApprovals: 1,
+  commerciallyWon: 1,
+}
+
+export const DEC_2026_MILESTONES: ReportMilestone[] = [
+  {
+    id: 'dl-1',
+    title: 'Classroom Display Refresh',
+    school: 'SKH Primary School',
+    pic: 'Alex Ng',
+    date: '2026-12-14',
+    group: 'New leads',
+  },
+  {
+    id: 'dl-2',
+    title: 'Coding Club Starter Pack',
+    school: 'PLK Chu Ching Yen Primary School',
+    pic: 'Arthur Lam',
+    date: '2026-12-16',
+    group: 'New leads',
+  },
+  {
+    id: 'dl-3',
+    title: 'Staff Room Network Split',
+    school: 'TWGHs Secondary School',
+    pic: 'Betty Ho',
+    date: '2026-12-17',
+    group: 'New leads',
+  },
+  {
+    id: 'dq-1',
+    title: 'Campus Wi-Fi Upgrade QEF pack',
+    school: 'TWGHs Secondary School',
+    pic: 'Betty Ho',
+    date: '2026-12-08',
+    group: 'QEF submissions',
+  },
+  {
+    id: 'da-1',
+    title: 'Library Automation QEF approval',
+    school: 'TWGHs Secondary School',
+    pic: 'Betty Ho',
+    date: '2026-12-11',
+    group: 'QEF approvals',
+  },
+  {
+    id: 'dc-1',
+    title: 'Library Automation commercially won',
+    school: 'TWGHs Secondary School',
+    pic: 'Betty Ho',
+    date: '2026-12-09',
+    group: 'Commercially won',
+  },
+]
+
+export const WEEK_DAY_ACTIVITY: WeekDayActivity[] = [
+  { date: '2026-12-14', pic: 'Alex Ng', opps: 1, tasksCreated: 2, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
+  { date: '2026-12-15', pic: 'Chris Lam', opps: 0, tasksCreated: 1, tasksCompleted: 2, qefSubs: 0, qefApps: 0 },
+  { date: '2026-12-15', pic: 'Betty Ho', opps: 0, tasksCreated: 1, tasksCompleted: 0, qefSubs: 1, qefApps: 0 },
+  { date: '2026-12-16', pic: 'Arthur Lam', opps: 1, tasksCreated: 2, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
+  { date: '2026-12-17', pic: 'Betty Ho', opps: 1, tasksCreated: 1, tasksCompleted: 2, qefSubs: 0, qefApps: 1 },
+  { date: '2026-12-18', pic: 'Alex Ng', opps: 0, tasksCreated: 1, tasksCompleted: 1, qefSubs: 0, qefApps: 0 },
+  { date: '2026-12-18', pic: 'Arthur Lam', opps: 0, tasksCreated: 1, tasksCompleted: 0, qefSubs: 1, qefApps: 0 },
 ]
 
 export const LEAD_SOURCE_ROWS = [

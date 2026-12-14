@@ -1,22 +1,26 @@
-import { Briefcase, CalendarDays, ChevronLeft, ChevronRight, FolderPlus, PhoneCall } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { ReportsBackLink } from '../../components/reports/ReportsBackLink'
+import {
+  ComingSoonNotice,
+  ReportBackBar,
+  ReportMetricCard,
+  ReportPeriodBar,
+} from '../../components/reports/ReportPageChrome'
 import { AppShell } from '../../components/layout/AppShell'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { TextSelect } from '../../components/ui/Field'
-import { KpiCard } from '../../components/ui/KpiCard'
-import { REPORT_PICS, WEEK_EVENTS, WEEK_PROJECTS } from '../../data/reportMock'
-import { formatHkd } from '../../utils/format'
+import { REPORT_PICS, WEEK_DAY_ACTIVITY, WEEK_PROJECTS } from '../../data/reportMock'
 import {
   addDaysIso,
-  formatDayHeading,
   formatWeekRange,
   hktTodayIso,
+  parseIsoDate,
   startOfWeekMonday,
   weekdaysMonFri,
 } from '../../utils/hktDate'
+import { formatHubHkd } from '../../utils/format'
 
 export function WeeklyActivityReport() {
   const today = hktTodayIso()
@@ -25,23 +29,28 @@ export function WeeklyActivityReport() {
   const [pic, setPic] = useState<(typeof REPORT_PICS)[number]>('All PICs')
 
   const days = useMemo(() => weekdaysMonFri(weekStart), [weekStart])
-  const weekEnd = addDaysIso(weekStart, 6)
 
-  const events = useMemo(() => {
+  const dayRows = useMemo(() => {
     const source =
       weekStart === '2026-12-14'
-        ? WEEK_EVENTS
-        : WEEK_EVENTS.map((event, i) => ({
-            ...event,
-            id: `${event.id}-${weekStart}`,
+        ? WEEK_DAY_ACTIVITY
+        : WEEK_DAY_ACTIVITY.map((row, i) => ({
+            ...row,
             date: days[i % days.length],
           }))
-    return source.filter((event) => {
-      if (event.date < weekStart || event.date > weekEnd) return false
-      if (pic !== 'All PICs' && event.pic !== pic) return false
-      return days.includes(event.date)
+    const filtered = source.filter((row) => pic === 'All PICs' || row.pic === pic)
+    return days.map((date) => {
+      const slice = filtered.filter((row) => row.date === date)
+      return {
+        date,
+        opps: slice.reduce((s, r) => s + r.opps, 0),
+        tasksCreated: slice.reduce((s, r) => s + r.tasksCreated, 0),
+        tasksCompleted: slice.reduce((s, r) => s + r.tasksCompleted, 0),
+        qefSubs: slice.reduce((s, r) => s + r.qefSubs, 0),
+        qefApps: slice.reduce((s, r) => s + r.qefApps, 0),
+      }
     })
-  }, [weekStart, weekEnd, days, pic])
+  }, [weekStart, days, pic])
 
   const projects = useMemo(() => {
     const source =
@@ -59,164 +68,138 @@ export function WeeklyActivityReport() {
     })
   }, [weekStart, days, pic])
 
-  const followUps = pic === 'All PICs' ? 5 : pic === 'Betty Ho' ? 2 : 1
+  const kpis = useMemo(
+    () => ({
+      projectsCreated: projects.length,
+      tasksCreated: dayRows.reduce((s, r) => s + r.tasksCreated, 0),
+      tasksCompleted: dayRows.reduce((s, r) => s + r.tasksCompleted, 0),
+      qefSubmissions: dayRows.reduce((s, r) => s + r.qefSubs, 0),
+      qefApprovals: dayRows.reduce((s, r) => s + r.qefApps, 0),
+    }),
+    [projects, dayRows],
+  )
 
   return (
     <AppShell
       title="Weekly Activity"
-      description="Events by weekday, PIC filter, and projects created this week."
+      description="Monday to Friday events from the live CRM."
       actions={<span />}
     >
-      <div className="space-y-5">
-        <ReportsBackLink />
+      <ReportBackBar />
 
-        <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Previous week"
-              onClick={() => setWeekStart((w) => addDaysIso(w, -7))}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <p className="min-w-[12rem] text-center text-sm font-semibold text-slate-900">
-              {formatWeekRange(weekStart)}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Next week"
-              onClick={() => setWeekStart((w) => addDaysIso(w, 7))}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setWeekStart(thisWeekStart)}>
-              This week
-            </Button>
-          </div>
-          <label className="block min-w-[180px] space-y-1">
-            <span className="text-xs font-medium text-slate-600">Primary PIC</span>
-            <TextSelect
-              value={pic}
-              onChange={(e) => setPic(e.target.value as (typeof REPORT_PICS)[number])}
-            >
-              {REPORT_PICS.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </TextSelect>
-          </label>
+      <ReportPeriodBar
+        title="Reporting period"
+        description="Choose the week shown in this operational summary"
+        summary={formatWeekRange(weekStart)}
+      >
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label="Previous week"
+          onClick={() => setWeekStart((w) => addDaysIso(w, -7))}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+        <div className="min-w-[220px] text-center text-sm font-medium text-slate-900">
+          {formatWeekRange(weekStart)}
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <KpiCard
-            label="Events"
-            value={String(events.length)}
-            hint="Mon–Fri in this week"
-            icon={CalendarDays}
-            accent="blue"
-          />
-          <KpiCard
-            label="Projects created"
-            value={String(projects.length)}
-            hint="New leads this week"
-            icon={FolderPlus}
-            accent="emerald"
-          />
-          <KpiCard
-            label="Follow-ups due"
-            value={String(followUps)}
-            hint={pic === 'All PICs' ? 'All primary PICs' : pic}
-            icon={PhoneCall}
-            accent="amber"
-          />
-          <KpiCard
-            label="Pipeline added"
-            value={formatHkd(projects.reduce((s, p) => s + p.expectedHkd, 0))}
-            hint="Expected from new projects"
-            icon={Briefcase}
-            accent="rose"
-          />
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label="Next week"
+          onClick={() => setWeekStart((w) => addDaysIso(w, 7))}
+        >
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setWeekStart(thisWeekStart)}>
+          This week
+        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-xs text-slate-500">Primary PIC</span>
+          <TextSelect
+            className="h-9 w-[200px]"
+            value={pic}
+            onChange={(e) => setPic(e.target.value as (typeof REPORT_PICS)[number])}
+          >
+            {REPORT_PICS.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </TextSelect>
         </div>
+      </ReportPeriodBar>
 
-        <Card>
-          <CardHeader title="Events by day" description="Monday to Friday columns" />
-          <CardBody>
-            <div className="grid gap-3 md:grid-cols-5">
-              {days.map((day) => {
-                const dayEvents = events.filter((event) => event.date === day)
-                return (
-                  <div key={day} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      {formatDayHeading(day)}
-                    </p>
-                    {dayEvents.length === 0 ? (
-                      <p className="text-xs text-slate-400">No events</p>
-                    ) : (
-                      <ul className="space-y-2">
-                        {dayEvents.map((event) => (
-                          <li key={event.id} className="rounded-md border border-slate-200 bg-white p-2">
-                            <p className="text-sm font-medium text-slate-900">{event.title}</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500">
-                              {event.time ?? 'All day'} · {event.pic}
-                            </p>
-                            <div className="mt-1.5">
-                              <Badge tone="blue">{event.category}</Badge>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title="Projects created this week"
-            description={`${projects.length} new project${projects.length === 1 ? '' : 's'}`}
-          />
-          <CardBody className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Project</th>
-                  <th className="px-4 py-2 font-medium">School · PIC</th>
-                  <th className="px-4 py-2 font-medium">Lead date</th>
-                  <th className="px-4 py-2 font-medium">Expected</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {projects.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
-                      No projects created this week.
-                    </td>
-                  </tr>
-                ) : (
-                  projects.map((project) => (
-                    <tr key={project.id}>
-                      <td className="px-4 py-2 font-medium text-slate-900">{project.title}</td>
-                      <td className="px-4 py-2 text-slate-600">
-                        {project.school} · {project.pic}
-                      </td>
-                      <td className="px-4 py-2 text-slate-600">{project.date}</td>
-                      <td className="px-4 py-2 font-medium text-slate-800">
-                        {formatHkd(project.expectedHkd)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </CardBody>
-        </Card>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <ReportMetricCard label="Projects created" value={String(kpis.projectsCreated)} tone="primary" />
+        <ReportMetricCard label="Tasks created" value={String(kpis.tasksCreated)} tone="neutral" />
+        <ReportMetricCard label="Tasks completed" value={String(kpis.tasksCompleted)} tone="success" />
+        <ReportMetricCard label="QEF submissions" value={String(kpis.qefSubmissions)} tone="info" />
+        <ReportMetricCard label="QEF approvals" value={String(kpis.qefApprovals)} tone="success" />
       </div>
+
+      <Card className="mt-4">
+        <CardHeader title="Events by day" description="Monday to Friday activity in Hong Kong time" />
+        <CardBody>
+          <div className="grid grid-cols-5 gap-2 text-sm">
+            {dayRows.map((day) => (
+              <div key={day.date} className="rounded border border-slate-200 p-2">
+                <p className="font-medium text-slate-900">
+                  {parseIsoDate(day.date).toLocaleString('en', { weekday: 'short', timeZone: 'UTC' })}
+                </p>
+                <p className="mb-2 text-xs text-slate-500">{day.date}</p>
+                <ul className="space-y-1 text-xs">
+                  <li>
+                    Opps created: <strong>{day.opps}</strong>
+                  </li>
+                  <li>
+                    Tasks created: <strong>{day.tasksCreated}</strong>
+                  </li>
+                  <li>
+                    Tasks completed: <strong>{day.tasksCompleted}</strong>
+                  </li>
+                  <li>
+                    QEF submissions: <strong>{day.qefSubs}</strong>
+                  </li>
+                  <li>
+                    QEF approvals: <strong>{day.qefApps}</strong>
+                  </li>
+                </ul>
+              </div>
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader title="Projects created this week" />
+        <CardBody>
+          {projects.length === 0 ? (
+            <p className="text-sm text-slate-500">No projects created this week</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {projects.map((project) => (
+                <li key={project.id} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-slate-900">{project.title}</p>
+                    <p className="truncate text-xs text-slate-500">
+                      {project.school} · {project.pic || 'Unassigned'}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3 text-xs">
+                    <Badge tone="slate">Exp {formatHubHkd(project.expectedHkd)}</Badge>
+                    <Badge tone="slate">QEF {formatHubHkd(project.qefHkd)}</Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardBody>
+      </Card>
+
+      <ComingSoonNotice
+        items={['Weekly PDF export', 'Slack/email digest', 'Custom event categories']}
+      />
     </AppShell>
   )
 }

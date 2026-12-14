@@ -55,6 +55,7 @@ export default function App() {
             <Route path="/reports/weekly" element={<WeeklyActivityReport />} />
             <Route path="/reports/monthly" element={<MonthlyPipelineReport />} />
             <Route path="/reports/pic" element={<SalesPicReport />} />
+            <Route path="/reports/sales" element={<SalesPicReport />} />
             <Route path="/reports/export" element={<ExportReport />} />
             <Route path="/reports/lead-source" element={<LeadSourceReport />} />
             <Route path="/admin" element={<Admin />} />
