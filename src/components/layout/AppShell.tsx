@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
+import { useNewProject } from '../../context/NewProjectContext'
+import { loadFromStorage, saveToStorage } from '../../utils/storage'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
-import { loadFromStorage, saveToStorage } from '../../utils/storage'
 
 export function AppShell({
   title,
@@ -14,6 +15,7 @@ export function AppShell({
   actions?: ReactNode
   children: ReactNode
 }) {
+  const { openNewProject, canCreate } = useNewProject()
   const [collapsed, setCollapsed] = useState(() =>
     loadFromStorage('sidebar-collapsed', false),
   )
@@ -30,7 +32,13 @@ export function AppShell({
     <div className="flex h-full min-h-0 bg-slate-100">
       <Sidebar collapsed={collapsed} onToggle={toggle} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header title={title} description={description} actions={actions} />
+        <Header
+          title={title}
+          description={description}
+          actions={actions}
+          onNewProject={openNewProject}
+          newProjectDisabled={!canCreate}
+        />
         <main className="min-h-0 flex-1 overflow-y-auto p-6">{children}</main>
       </div>
     </div>

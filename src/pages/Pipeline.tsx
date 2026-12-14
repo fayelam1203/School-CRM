@@ -1,4 +1,4 @@
-import { Download, Filter, Search, X } from 'lucide-react'
+import { Download, Filter, Plus, Search, X } from 'lucide-react'
 import { useMemo, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
@@ -7,6 +7,7 @@ import { Badge, stageBadgeTone } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardBody } from '../components/ui/Card'
 import { useData } from '../context/DataContext'
+import { useNewProject } from '../context/NewProjectContext'
 import {
   PIPELINE_STAGES,
   type PipelineStage,
@@ -22,6 +23,7 @@ type SortKey = 'name' | 'revenue' | 'followUp' | 'stage' | 'leadDate'
 
 export function Pipeline() {
   const { projects, clients, upsertProject } = useData()
+  const { openNewProject, canCreate } = useNewProject()
   const [search, setSearch] = useState('')
   const [stage, setStage] = useState<PipelineStage | 'all'>('all')
   const [qefType, setQefType] = useState<QefType | 'all'>('all')
@@ -224,10 +226,21 @@ export function Pipeline() {
       title="Pipeline"
       description="Interactive deal table with filters, CSV export, and rich project detail pages"
       actions={
-        <Button size="sm" onClick={handleExport}>
-          <Download className="h-4 w-4" />
-          Export CSV
-        </Button>
+        <>
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+          <Button
+            size="sm"
+            type="button"
+            onClick={openNewProject}
+            disabled={!canCreate}
+          >
+            <Plus className="h-4 w-4" />
+            New Project
+          </Button>
+        </>
       }
     >
       <div className="space-y-4">

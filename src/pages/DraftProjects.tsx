@@ -15,32 +15,11 @@ import {
 } from '../types'
 import { exportToCsv } from '../utils/csv'
 import { formatDate, formatHkd } from '../utils/format'
+import { emptyProjectDraft } from '../utils/projectDraft'
 
 const QEF_TYPES: QefType[] = ['QEF', 'Non-QEF', 'Partial QEF', 'N/A']
 
 type SortKey = 'name' | 'revenue' | 'followUp' | 'stage' | 'leadDate'
-
-function emptyDraft(clients: { id: string; district: string }[]): Project {
-  const client = clients[0]
-  const today = new Date().toISOString().slice(0, 10)
-  return {
-    id: 'new',
-    name: '',
-    clientId: client?.id ?? '',
-    district: client?.district ?? '',
-    primaryPic: '',
-    currentStage: 'Engaged',
-    expectedRevenueHkd: 0,
-    qefType: 'N/A',
-    qefAmount: 0,
-    leadSource: '',
-    leadDate: today,
-    firstContactDate: today,
-    followUpDeadline: today,
-    tenderMilestones: '',
-    isDraft: true,
-  }
-}
 
 export function DraftProjects() {
   const {
@@ -225,7 +204,7 @@ export function DraftProjects() {
   const openCreate = () => {
     setIsCreating(true)
     setSelectedId(null)
-    setDraft(emptyDraft(clients))
+    setDraft(emptyProjectDraft(clients, true))
   }
 
   const closeSlideOver = (open: boolean) => {

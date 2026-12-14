@@ -20,6 +20,7 @@ export function ProjectSlideOver({
   onOpenChange,
   onSave,
   footerExtra,
+  title,
   description = 'Edit project fields — changes persist to local mock storage',
   stageOptions = PIPELINE_STAGES as readonly PipelineStage[],
 }: {
@@ -30,6 +31,7 @@ export function ProjectSlideOver({
   onOpenChange: (open: boolean) => void
   onSave: () => void
   footerExtra?: ReactNode
+  title?: string
   description?: string
   stageOptions?: readonly PipelineStage[]
 }) {
@@ -43,7 +45,7 @@ export function ProjectSlideOver({
     <SlideOver
       open={open}
       onOpenChange={onOpenChange}
-      title={draft?.name ?? 'Project detail'}
+      title={title || draft?.name || 'Project detail'}
       description={description}
       wide
       footer={

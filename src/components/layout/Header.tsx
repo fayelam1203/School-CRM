@@ -6,10 +6,14 @@ export function Header({
   title,
   description,
   actions,
+  onNewProject,
+  newProjectDisabled,
 }: {
   title: string
   description?: string
   actions?: ReactNode
+  onNewProject?: () => void
+  newProjectDisabled?: boolean
 }) {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-6">
@@ -29,7 +33,12 @@ export function Header({
           <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" />
         </button>
         {actions ?? (
-          <Button size="sm">
+          <Button
+            size="sm"
+            type="button"
+            onClick={onNewProject}
+            disabled={!onNewProject || newProjectDisabled}
+          >
             <Plus className="h-4 w-4" />
             New Project
           </Button>
