@@ -38,6 +38,21 @@ describe('route smoke', () => {
     spy.mockRestore()
   })
 
+  it('hides QEF Cashflow Forecast from the sidebar and redirects its URL', () => {
+    const home = renderAt('/')
+
+    expect(screen.getByRole('link', { name: 'Cashflow Forecast' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
+    expect(screen.queryByText('QEF Cashflow Forecast')).not.toBeInTheDocument()
+    home.unmount()
+
+    renderAt('/qef-cashflow-forecast')
+
+    expect(screen.getAllByRole('heading', { name: 'Cashflow Forecast' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
+    expect(window.location.pathname).toBe('/cashflow-forecast')
+  })
+
   it('shows Dropdown Settings left nav and all 12 project stages', () => {
     renderAt('/admin/dropdowns')
 

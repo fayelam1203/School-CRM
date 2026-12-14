@@ -12,7 +12,6 @@ import {
   LineChart,
   Receipt,
   Settings,
-  Sparkles,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '../../utils/cn'
@@ -42,7 +41,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Official Quotations', to: '/official-quotations', icon: Receipt },
       { label: 'Invoices', to: '/invoices', icon: Banknote },
       { label: 'Cashflow Forecast', to: '/cashflow-forecast', icon: LineChart },
-      { label: 'QEF Cashflow Forecast', to: '/qef-cashflow-forecast', icon: Sparkles },
     ],
   },
   {
