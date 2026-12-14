@@ -2,6 +2,9 @@ import type { AdminRoleId, AdminUser, UserAccess } from './adminMock'
 import { loadFromStorage, saveToStorage } from '../utils/storage'
 
 export const DEMO_SEED_PASSWORD = 'Zero2Demo1'
+export const DEMO_ADMIN_NAME = 'Elsa Lam'
+export const DEMO_ADMIN_EMAIL = 'elsa@zero2.hk'
+export const DEMO_ADMIN_USER_ID = 'u-elsa'
 export const SESSION_STORAGE_KEY = 'crm-session'
 
 export interface CrmSession {
@@ -30,14 +33,25 @@ export function defaultAccessForRole(roleId: AdminRoleId | null): UserAccess {
   return { canView: false, canEdit: false, canExport: false, canManageUsers: false }
 }
 
+function migrateDemoIdentity(user: AdminUser): AdminUser {
+  if (user.id === DEMO_ADMIN_USER_ID) {
+    return { ...user, name: DEMO_ADMIN_NAME, email: DEMO_ADMIN_EMAIL }
+  }
+  if (user.id === 'u-await-3' && (user.name === 'Elsa Lam' || user.name === 'Arthur Lam')) {
+    return { ...user, name: 'Morgan Lee' }
+  }
+  return user
+}
+
 export function normalizeAdminUser(user: AdminUser): AdminUser {
-  const email = user.email.trim().toLowerCase()
+  const migrated = migrateDemoIdentity(user)
+  const email = migrated.email.trim().toLowerCase()
   return {
-    ...user,
+    ...migrated,
     email,
     loginUsername: email,
-    password: user.password || DEMO_SEED_PASSWORD,
-    access: user.access ?? defaultAccessForRole(user.roleId),
+    password: migrated.password || DEMO_SEED_PASSWORD,
+    access: migrated.access ?? defaultAccessForRole(migrated.roleId),
   }
 }
 

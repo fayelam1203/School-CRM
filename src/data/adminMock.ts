@@ -445,7 +445,7 @@ export const SEED_ADMIN_USERS: Array<Omit<AdminUser, 'loginUsername' | 'password
   },
   {
     id: 'u-elsa',
-    name: 'Elsa',
+    name: 'Elsa Lam',
     email: 'elsa@zero2.hk',
     jobTitle: 'CRM Admin',
     roleId: 'admin',
@@ -545,8 +545,8 @@ export const SEED_ADMIN_USERS: Array<Omit<AdminUser, 'loginUsername' | 'password
   },
   {
     id: 'u-await-3',
-    name: 'Elsa Lam',
-    email: 'elsa.lam@zero2.hk',
+    name: 'Morgan Lee',
+    email: 'morgan.lee@zero2.hk',
     jobTitle: '—',
     roleId: null,
     status: 'active',

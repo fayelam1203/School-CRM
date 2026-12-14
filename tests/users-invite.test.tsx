@@ -115,7 +115,8 @@ describe('Users invite page', () => {
     renderAt('/', false)
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Login username'), 'leo.ng@zero2.hk')
+    expect(screen.getByText(/Demo admin: Elsa Lam · elsa@zero2\.hk/)).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Login username'), 'elsa@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
@@ -132,7 +133,7 @@ describe('Users invite page', () => {
     const user = userEvent.setup()
     renderAt('/', false)
 
-    await user.type(screen.getByLabelText('Login username'), 'leo.ng@zero2.hk')
+    await user.type(screen.getByLabelText('Login username'), 'elsa@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)

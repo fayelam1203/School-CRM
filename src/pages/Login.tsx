@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { Field, TextInput } from '../components/ui/Field'
 import { useAuth } from '../context/AuthContext'
-import { DEMO_SEED_PASSWORD } from '../data/userAccess'
+import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_NAME, DEMO_SEED_PASSWORD } from '../data/userAccess'
 
 interface LoginLocationState {
   from?: string
@@ -87,7 +87,7 @@ export function LoginPage() {
           </Link>
         </p>
         <p className="mt-2 text-xs text-slate-500">
-          Demo admin: leo.ng@zero2.hk / {DEMO_SEED_PASSWORD}
+          Demo admin: {DEMO_ADMIN_NAME} · {DEMO_ADMIN_EMAIL} / {DEMO_SEED_PASSWORD}
         </p>
       </form>
     </div>

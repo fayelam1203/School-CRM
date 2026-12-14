@@ -1,6 +1,6 @@
 export function signInAsAdmin() {
   localStorage.setItem(
     'zero2-crm:crm-session',
-    JSON.stringify({ userId: 'u-leo', email: 'leo.ng@zero2.hk' }),
+    JSON.stringify({ userId: 'u-elsa', email: 'elsa@zero2.hk' }),
   )
 }
