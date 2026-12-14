@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 
@@ -10,6 +10,9 @@ const ROUTES: Array<{ path: string; heading: string }> = [
   { path: '/admin/dropdowns', heading: 'Dropdown Settings' },
   { path: '/admin/users', heading: 'Users' },
   { path: '/admin/roles', heading: 'Roles & Permissions' },
+  { path: '/reports', heading: 'Reports' },
+  { path: '/reports/weekly', heading: 'Weekly Activity' },
+  { path: '/reports/monthly', heading: 'Monthly Pipeline Movement' },
 ]
 
 function renderAt(path: string) {
@@ -75,5 +78,43 @@ describe('route smoke', () => {
     ]) {
       expect(screen.getByText(stage)).toBeInTheDocument()
     }
+  })
+
+  it('shows Reports hub cards and capture layout on monthly/weekly pages', () => {
+    renderAt('/reports')
+    for (const title of [
+      'Weekly Activity',
+      'Monthly Pipeline Movement',
+      'Sales PIC Performance',
+      'Export Report',
+      'Lead Source Performance',
+      'Cashflow Forecast',
+      'Cash Flow Forecast Based on QEF Submission',
+    ]) {
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+    }
+    expect(screen.getAllByRole('link', { name: 'Open' })).toHaveLength(7)
+
+    cleanup()
+    renderAt('/reports/monthly')
+    expect(screen.getAllByText('Nov 2026').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: 'This month' })).toBeInTheDocument()
+    expect(screen.getByText('Projects created')).toBeInTheDocument()
+    expect(screen.getByText('QEF submissions')).toBeInTheDocument()
+    expect(screen.getByText('QEF approvals')).toBeInTheDocument()
+    expect(screen.getByText('Commercially won')).toBeInTheDocument()
+    expect(screen.getByText('Stage')).toBeInTheDocument()
+    expect(screen.getByText('Count')).toBeInTheDocument()
+    expect(screen.getByText('Expected')).toBeInTheDocument()
+    expect(screen.getAllByText('QEF').length).toBeGreaterThan(0)
+    expect(screen.getByText('Confirmed')).toBeInTheDocument()
+    expect(screen.getByText('NEW LEADS')).toBeInTheDocument()
+
+    cleanup()
+    renderAt('/reports/weekly')
+    expect(screen.getByRole('button', { name: 'This week' })).toBeInTheDocument()
+    expect(screen.getByText('Primary PIC')).toBeInTheDocument()
+    expect(screen.getByText('Events by day')).toBeInTheDocument()
+    expect(screen.getByText('Projects created this week')).toBeInTheDocument()
   })
 })

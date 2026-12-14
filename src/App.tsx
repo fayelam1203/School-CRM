@@ -27,6 +27,11 @@ import { ProjectDetail } from './pages/ProjectDetail'
 import { QefCashflowForecast } from './pages/QefCashflowForecast'
 import { Quotations } from './pages/Quotations'
 import { Reports } from './pages/Reports'
+import { ExportReport } from './pages/reports/ExportReport'
+import { LeadSourceReport } from './pages/reports/LeadSourceReport'
+import { MonthlyPipelineReport } from './pages/reports/MonthlyPipelineReport'
+import { SalesPicReport } from './pages/reports/SalesPicReport'
+import { WeeklyActivityReport } from './pages/reports/WeeklyActivityReport'
 
 export default function App() {
   return (
@@ -47,6 +52,11 @@ export default function App() {
             <Route path="/calendar-operation" element={<CalendarOperation />} />
             <Route path="/calendar-tech" element={<CalendarTech />} />
             <Route path="/reports" element={<Reports />} />
+            <Route path="/reports/weekly" element={<WeeklyActivityReport />} />
+            <Route path="/reports/monthly" element={<MonthlyPipelineReport />} />
+            <Route path="/reports/pic" element={<SalesPicReport />} />
+            <Route path="/reports/export" element={<ExportReport />} />
+            <Route path="/reports/lead-source" element={<LeadSourceReport />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/admin/users" element={<UsersPage />} />
             <Route path="/admin/roles" element={<RolesPermissionsPage />} />
