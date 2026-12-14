@@ -78,6 +78,21 @@ describe('route smoke', () => {
     }
   })
 
+  it('hides QEF Cashflow Forecast from the sidebar and redirects its URL', () => {
+    const home = renderAt('/')
+
+    expect(screen.getByRole('link', { name: 'Cashflow Forecast' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
+    expect(screen.queryByText('QEF Cashflow Forecast')).not.toBeInTheDocument()
+    home.unmount()
+
+    renderAt('/qef-cashflow-forecast')
+
+    expect(screen.getAllByRole('heading', { name: 'Cashflow Forecast' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { name: 'QEF Cashflow Forecast' })).not.toBeInTheDocument()
+    expect(window.location.pathname).toBe('/cashflow-forecast')
+  })
+
   it('shows Cashflow Forecast capture summary cards and forecast filters', () => {
     renderAt('/cashflow-forecast')
 
@@ -93,6 +108,8 @@ describe('route smoke', () => {
       expect(screen.getByText(label)).toBeInTheDocument()
     }
 
+    expect(screen.queryByRole('heading', { name: 'Assumption parameters' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Assumption parameters')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Forecast filters' })).toBeInTheDocument()
     expect(screen.getByLabelText('School')).toBeInTheDocument()
     expect(screen.getByLabelText('Primary PIC')).toBeInTheDocument()

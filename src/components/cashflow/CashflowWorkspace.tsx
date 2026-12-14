@@ -1,12 +1,10 @@
-import { Download, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AppShell } from '../layout/AppShell'
 import { Button } from '../ui/Button'
 import { Card, CardBody, CardHeader } from '../ui/Card'
-import { Field, TextInput } from '../ui/Field'
 import { useData } from '../../context/DataContext'
-import type { CashflowAssumptions } from '../../types'
-import { DEFAULT_CASHFLOW_ASSUMPTIONS, PIPELINE_STAGES } from '../../types'
+import { PIPELINE_STAGES } from '../../types'
 import { buildCashflowForecast, type CashflowMode } from '../../utils/cashflow'
 import {
   applyForecastFilters,
@@ -35,10 +33,8 @@ export function CashflowWorkspace({
     quotations,
     clients,
     cashflowAssumptions,
-    updateCashflowAssumptions,
   } = useData()
 
-  const [draft, setDraft] = useState<CashflowAssumptions>(cashflowAssumptions)
   const [filters, setFilters] = useState<ForecastFilters>(DEFAULT_FORECAST_FILTERS)
   const captureSummary = mode === 'general'
 
@@ -125,29 +121,6 @@ export function CashflowWorkspace({
       [...new Set(projects.filter((p) => !p.isDraft).map((p) => p.primaryPic))].sort(),
     [projects],
   )
-
-  const applyAssumptions = () => {
-    updateCashflowAssumptions({
-      horizonMonths: Math.min(24, Math.max(3, Math.round(draft.horizonMonths) || 12)),
-      collectionLagDays: Math.max(0, Math.round(draft.collectionLagDays) || 0),
-      depositRate: Math.min(1, Math.max(0, Number(draft.depositRate) || 0)),
-      monthlyOperatingCost: Math.max(0, Number(draft.monthlyOperatingCost) || 0),
-      qefDisbursementLagMonths: Math.max(
-        0,
-        Math.round(draft.qefDisbursementLagMonths) || 0,
-      ),
-      pipelineConversionRate: Math.min(
-        1,
-        Math.max(0, Number(draft.pipelineConversionRate) || 0),
-      ),
-      startingCash: Math.max(0, Number(draft.startingCash) || 0),
-    })
-  }
-
-  const resetAssumptions = () => {
-    setDraft({ ...DEFAULT_CASHFLOW_ASSUMPTIONS })
-    updateCashflowAssumptions({ ...DEFAULT_CASHFLOW_ASSUMPTIONS })
-  }
 
   const exportCsv = () => {
     exportToCsv(
@@ -381,149 +354,26 @@ export function CashflowWorkspace({
           </div>
         )}
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.4fr)]">
+        <div className="grid gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader
-              title="Assumption parameters"
-              description="Persisted in zero2-crm:app-data"
-              action={
-                <Button size="sm" variant="ghost" onClick={resetAssumptions}>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
-                </Button>
+              title="Rolling monthly projection"
+              description={
+                mode === 'qef'
+                  ? 'QEF / Partial-QEF projects · tranche-style disbursements'
+                  : 'All live pipeline + invoice collections + quotation deposits'
               }
             />
-            <CardBody className="space-y-3">
-              <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Drivers
-              </div>
-              <Field label="Horizon (months)">
-                <TextInput
-                  type="number"
-                  min={3}
-                  max={24}
-                  value={draft.horizonMonths}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      horizonMonths: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Field label="Collection lag (days)" hint="Added to invoice due dates">
-                <TextInput
-                  type="number"
-                  min={0}
-                  value={draft.collectionLagDays}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      collectionLagDays: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Field label="Deposit rate" hint="0–1 of expected revenue">
-                <TextInput
-                  type="number"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={draft.depositRate}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      depositRate: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Field label="Monthly operating cost (HKD)">
-                <TextInput
-                  type="number"
-                  min={0}
-                  value={draft.monthlyOperatingCost}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      monthlyOperatingCost: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Field
-                label="QEF disbursement lag (months)"
-                hint={mode === 'qef' ? 'Primary driver for this view' : 'Used when QEF deals appear'}
-              >
-                <TextInput
-                  type="number"
-                  min={0}
-                  value={draft.qefDisbursementLagMonths}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      qefDisbursementLagMonths: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Field label="Pipeline conversion rate" hint="0–1 stage-weighted multiplier">
-                <TextInput
-                  type="number"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={draft.pipelineConversionRate}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      pipelineConversionRate: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Field label="Starting cash (HKD)">
-                <TextInput
-                  type="number"
-                  min={0}
-                  value={draft.startingCash}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      startingCash: Number(e.target.value) || 0,
-                    }))
-                  }
-                />
-              </Field>
-              <Button size="sm" className="w-full" onClick={applyAssumptions}>
-                Apply assumptions
-              </Button>
+            <CardBody>
+              <ForecastChart rows={rows} mode={mode} />
             </CardBody>
           </Card>
-
-          <div className="space-y-4">
-            <Card>
-              <CardHeader
-                title="Rolling monthly projection"
-                description={
-                  mode === 'qef'
-                    ? 'QEF / Partial-QEF projects · tranche-style disbursements'
-                    : 'All live pipeline + invoice collections + quotation deposits'
-                }
-              />
-              <CardBody>
-                <ForecastChart rows={rows} mode={mode} />
-              </CardBody>
-            </Card>
-            <Card>
-              <CardHeader title="Closing cash trajectory" />
-              <CardBody>
-                <ClosingCashSparkline rows={rows} />
-              </CardBody>
-            </Card>
-          </div>
+          <Card>
+            <CardHeader title="Closing cash trajectory" />
+            <CardBody>
+              <ClosingCashSparkline rows={rows} />
+            </CardBody>
+          </Card>
         </div>
 
         <Card>

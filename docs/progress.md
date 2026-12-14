@@ -11,6 +11,13 @@
 
 ## Log History
 
+### [2026-12-14 15:35 HKT] - Remove Cashflow Assumption parameters + hide QEF nav
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
+- **Completed:**
+  - Deleted the Assumption parameters panel from Cashflow Forecast (charts remain; Horizon stays in Forecast filters).
+  - Removed QEF Cashflow Forecast from the sidebar; `/qef-cashflow-forecast` redirects to `/cashflow-forecast`.
+- **Next Steps:** Tong review via Try Live on the cashflow agent desktop.
+
 ### [2026-12-14 11:45 HKT] - Cashflow Forecast summary cards and filters
 - **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639`
 - **Completed:**

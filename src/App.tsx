@@ -24,7 +24,6 @@ import { Invoices } from './pages/Invoices'
 import { OfficialQuotations } from './pages/OfficialQuotations'
 import { Pipeline } from './pages/Pipeline'
 import { ProjectDetail } from './pages/ProjectDetail'
-import { QefCashflowForecast } from './pages/QefCashflowForecast'
 import { Quotations } from './pages/Quotations'
 import { Reports } from './pages/Reports'
 
@@ -42,7 +41,10 @@ export default function App() {
             <Route path="/official-quotations" element={<OfficialQuotations />} />
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/cashflow-forecast" element={<CashflowForecast />} />
-            <Route path="/qef-cashflow-forecast" element={<QefCashflowForecast />} />
+            <Route
+              path="/qef-cashflow-forecast"
+              element={<Navigate to="/cashflow-forecast" replace />}
+            />
             <Route path="/clients" element={<Clients />} />
             <Route path="/calendar-operation" element={<CalendarOperation />} />
             <Route path="/calendar-tech" element={<CalendarTech />} />
