@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AppShellLayout } from './components/layout/AppShell'
 import { AdminProvider } from './context/AdminContext'
 import { DataProvider } from './context/DataContext'
 import { Admin } from './pages/Admin'
@@ -34,36 +35,38 @@ export default function App() {
       <AdminProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/pipeline" element={<Pipeline />} />
-            <Route path="/pipeline/:projectId" element={<ProjectDetail />} />
-            <Route path="/draft-projects" element={<DraftProjects />} />
-            <Route path="/quotations" element={<Quotations />} />
-            <Route path="/official-quotations" element={<OfficialQuotations />} />
-            <Route path="/invoices" element={<Invoices />} />
-            <Route path="/cashflow-forecast" element={<CashflowForecast />} />
-            <Route path="/qef-cashflow-forecast" element={<QefCashflowForecast />} />
-            <Route path="/clients" element={<Clients />} />
-            <Route path="/calendar-operation" element={<CalendarOperation />} />
-            <Route path="/calendar-tech" element={<CalendarTech />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/admin/users" element={<UsersPage />} />
-            <Route path="/admin/roles" element={<RolesPermissionsPage />} />
-            <Route path="/admin/partner-accounts" element={<PartnerAccountsPage />} />
-            <Route path="/admin/events" element={<Zero2EventsPage />} />
-            <Route path="/admin/dropdowns" element={<DropdownSettingsPage />} />
-            <Route path="/admin/import-schools" element={<ImportSchoolsPage />} />
-            <Route
-              path="/admin/service-item-quantity-import"
-              element={<ServiceItemQuantityImportPage />}
-            />
-            <Route path="/admin/batch-project-upload" element={<BatchProjectUploadPage />} />
-            <Route path="/admin/service-items" element={<ServiceItemsPage />} />
-            <Route path="/admin/terms-templates" element={<TermsTemplatesPage />} />
-            <Route path="/admin/quotation-templates" element={<QuotationTemplatesPage />} />
-            <Route path="/admin/qef-templates" element={<QefTemplatesPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route element={<AppShellLayout />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/pipeline" element={<Pipeline />} />
+              <Route path="/pipeline/:projectId" element={<ProjectDetail />} />
+              <Route path="/draft-projects" element={<DraftProjects />} />
+              <Route path="/quotations" element={<Quotations />} />
+              <Route path="/official-quotations" element={<OfficialQuotations />} />
+              <Route path="/invoices" element={<Invoices />} />
+              <Route path="/cashflow-forecast" element={<CashflowForecast />} />
+              <Route path="/qef-cashflow-forecast" element={<QefCashflowForecast />} />
+              <Route path="/clients" element={<Clients />} />
+              <Route path="/calendar-operation" element={<CalendarOperation />} />
+              <Route path="/calendar-tech" element={<CalendarTech />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/users" element={<UsersPage />} />
+              <Route path="/admin/roles" element={<RolesPermissionsPage />} />
+              <Route path="/admin/partner-accounts" element={<PartnerAccountsPage />} />
+              <Route path="/admin/events" element={<Zero2EventsPage />} />
+              <Route path="/admin/dropdowns" element={<DropdownSettingsPage />} />
+              <Route path="/admin/import-schools" element={<ImportSchoolsPage />} />
+              <Route
+                path="/admin/service-item-quantity-import"
+                element={<ServiceItemQuantityImportPage />}
+              />
+              <Route path="/admin/batch-project-upload" element={<BatchProjectUploadPage />} />
+              <Route path="/admin/service-items" element={<ServiceItemsPage />} />
+              <Route path="/admin/terms-templates" element={<TermsTemplatesPage />} />
+              <Route path="/admin/quotation-templates" element={<QuotationTemplatesPage />} />
+              <Route path="/admin/qef-templates" element={<QefTemplatesPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
           </Routes>
         </BrowserRouter>
       </AdminProvider>

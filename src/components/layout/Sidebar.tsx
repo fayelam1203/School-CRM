@@ -114,7 +114,7 @@ export function Sidebar({
         </div>
       ) : null}
 
-      <nav className="flex-1 overflow-y-auto px-2 py-3">
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-2 py-3">
         {NAV_GROUPS.map((group) => (
           <div key={group.title} className="mb-4">
             {!collapsed ? (
