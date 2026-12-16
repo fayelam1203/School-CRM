@@ -1,3 +1,11 @@
+import { SEED_BATCH_PROJECT_IMPORTS, type BatchProjectImport } from './batchProjectImport'
+import { SEED_QUOTATION_TEMPLATE_MASTER } from './quotationTemplateSeed'
+import { SEED_QEF_TEMPLATE_MASTER } from './qefTemplateSeed'
+import { SEED_SERVICE_ITEM_MASTER } from './serviceItemMasterSeed'
+
+export type { BatchProjectImport }
+export { SEED_BATCH_PROJECT_IMPORTS }
+
 export type AdminRoleId =
   | 'admin'
   | 'management'
@@ -79,10 +87,20 @@ export interface DropdownSettingGroup {
 
 export interface ServiceItem {
   id: string
-  code: string
-  name: string
-  variant: string
+  displaySequence: number
+  categoryCode: string
+  categoryLabel: string
+  nameZh: string
+  nameEn: string
+  unitCode: string
+  unitLabelZh: string
+  unitLabelEn: string
+  quantityIncrement: number
   defaultPriceHkd: number
+  appliesTo: Array<'K' | 'P' | 'S'>
+  chineseReady: boolean
+  englishReady: boolean
+  needsReview: boolean
   status: 'Active' | 'Archived'
   updatedAt: string
 }
@@ -94,6 +112,9 @@ export interface TermsTemplate {
   language: 'Bilingual' | 'Chinese' | 'English'
   clauses: number
   source: string
+  paymentTermsZh: string
+  paymentTermsEn: string
+  reviewNotes: string
   chineseReady: boolean
   englishReady: boolean
   needsReview: boolean
@@ -106,6 +127,7 @@ export interface QuotationTemplate {
   name: string
   code: string
   version: string
+  published: boolean
   status: 'Active' | 'Draft' | 'Archived'
   updatedAt: string
   updatedBy: string
@@ -113,9 +135,20 @@ export interface QuotationTemplate {
 
 export interface QefTemplate {
   id: string
-  name: string
-  sector: string
-  phase: string
+  code: string
+  nameZh: string
+  nameEn: string
+  sectorKey: string
+  sectorLabel: string
+  phaseKey: string
+  phaseLabel: string
+  grantTargetHkd: number | null
+  programmeNameZh: string
+  defaultPeriod: string
+  officialNote: string
+  sourceReference: string
+  needsReview: boolean
+  reviewNotes: string
   sections: number
   status: 'Active' | 'Draft'
   updatedAt: string
@@ -724,35 +757,7 @@ export const SEED_DROPDOWN_GROUPS: DropdownSettingGroup[] = [
   },
 ]
 
-export const SEED_SERVICE_ITEMS: ServiceItem[] = [
-  {
-    id: 'si-1',
-    code: 'LL-CORE-01',
-    name: 'Live Local+ Core Module',
-    variant: 'Standard',
-    defaultPriceHkd: 48000,
-    status: 'Active',
-    updatedAt: '2026-10-11',
-  },
-  {
-    id: 'si-2',
-    code: 'LL-ADD-STEM',
-    name: 'STEM Enrichment Pack',
-    variant: 'Add-on',
-    defaultPriceHkd: 12000,
-    status: 'Active',
-    updatedAt: '2026-09-28',
-  },
-  {
-    id: 'si-3',
-    code: 'LL-TRAIN-01',
-    name: 'Teacher Onboarding Workshop',
-    variant: 'Training',
-    defaultPriceHkd: 8500,
-    status: 'Active',
-    updatedAt: '2026-08-03',
-  },
-]
+export const SEED_SERVICE_ITEMS: ServiceItem[] = SEED_SERVICE_ITEM_MASTER as ServiceItem[]
 
 export const SEED_TERMS_TEMPLATES: TermsTemplate[] = [
   {
@@ -762,6 +767,9 @@ export const SEED_TERMS_TEMPLATES: TermsTemplate[] = [
     language: 'Bilingual',
     clauses: 6,
     source: '',
+    paymentTermsZh: '',
+    paymentTermsEn: '',
+    reviewNotes: '',
     chineseReady: true,
     englishReady: true,
     needsReview: false,
@@ -775,6 +783,9 @@ export const SEED_TERMS_TEMPLATES: TermsTemplate[] = [
     language: 'Chinese',
     clauses: 5,
     source: 'NU-QU26-00080',
+    paymentTermsZh: '',
+    paymentTermsEn: '',
+    reviewNotes: '',
     chineseReady: true,
     englishReady: false,
     needsReview: true,
@@ -783,56 +794,10 @@ export const SEED_TERMS_TEMPLATES: TermsTemplate[] = [
   },
 ]
 
-export const SEED_QUOTATION_TEMPLATES: QuotationTemplate[] = [
-  {
-    id: 'qt-1',
-    name: 'Official Quotation PDF — Standard',
-    code: 'OQ-PDF-STD',
-    version: 'v3.2',
-    status: 'Active',
-    updatedAt: '2026-11-05',
-    updatedBy: 'Leo Ng',
-  },
-  {
-    id: 'qt-2',
-    name: 'Official Quotation PDF — QEF',
-    code: 'OQ-PDF-QEF',
-    version: 'v1.4',
-    status: 'Draft',
-    updatedAt: '2026-10-22',
-    updatedBy: 'Matt Mo',
-  },
-]
+export const SEED_QUOTATION_TEMPLATES: QuotationTemplate[] =
+  SEED_QUOTATION_TEMPLATE_MASTER as QuotationTemplate[]
 
-export const SEED_QEF_TEMPLATES: QefTemplate[] = [
-  {
-    id: 'qef-t-1',
-    name: 'Primary School — Phase 1 Plan',
-    sector: 'Primary',
-    phase: 'Phase 1',
-    sections: 8,
-    status: 'Active',
-    updatedAt: '2026-09-15',
-  },
-  {
-    id: 'qef-t-2',
-    name: 'Secondary School — Full Proposal',
-    sector: 'Secondary',
-    phase: 'Full',
-    sections: 12,
-    status: 'Active',
-    updatedAt: '2026-10-01',
-  },
-  {
-    id: 'qef-t-3',
-    name: 'Special School — Pilot Pack',
-    sector: 'Special',
-    phase: 'Pilot',
-    sections: 6,
-    status: 'Draft',
-    updatedAt: '2026-11-20',
-  },
-]
+export const SEED_QEF_TEMPLATES: QefTemplate[] = SEED_QEF_TEMPLATE_MASTER as QefTemplate[]
 
 export const SEED_AUDIT_HISTORY: AuditEntry[] = [
   {
@@ -997,6 +962,7 @@ export interface AdminStore {
   dropdowns: DropdownSettingGroup[]
   serviceItems: ServiceItem[]
   termsTemplates: TermsTemplate[]
+  batchProjectImports: BatchProjectImport[]
   quotationTemplates: QuotationTemplate[]
   qefTemplates: QefTemplate[]
   auditHistory: AuditEntry[]
@@ -1020,6 +986,7 @@ export function createSeedAdminStore(): AdminStore {
     dropdowns: structuredClone(SEED_DROPDOWN_GROUPS),
     serviceItems: structuredClone(SEED_SERVICE_ITEMS),
     termsTemplates: structuredClone(SEED_TERMS_TEMPLATES),
+    batchProjectImports: structuredClone(SEED_BATCH_PROJECT_IMPORTS),
     quotationTemplates: structuredClone(SEED_QUOTATION_TEMPLATES),
     qefTemplates: structuredClone(SEED_QEF_TEMPLATES),
     auditHistory: structuredClone(SEED_AUDIT_HISTORY),

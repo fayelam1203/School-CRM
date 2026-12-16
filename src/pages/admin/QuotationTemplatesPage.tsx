@@ -1,16 +1,19 @@
-import { Pencil, Plus, Search } from 'lucide-react'
+import { Copy, ExternalLink, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AdminSubpage } from '../../components/admin/AdminSubpage'
+import { NewQuotationTemplateModal } from '../../components/admin/NewQuotationTemplateModal'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { TextInput, TextSelect } from '../../components/ui/Field'
+import { formatQuotationTemplateWhen } from '../../data/quotationTemplateSeed'
 import { useAdmin } from '../../context/AdminContext'
 
 export function QuotationTemplatesPage() {
-  const { quotationTemplates } = useAdmin()
+  const { quotationTemplates, upsertQuotationTemplate } = useAdmin()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
+  const [modalOpen, setModalOpen] = useState(false)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -29,9 +32,9 @@ export function QuotationTemplatesPage() {
     <AdminSubpage
       shellTitle="Quotation Templates"
       title="Quotation Templates 報價單範本"
-      description="Controlled visual template builder for the Official Quotation PDF."
+      description="Controlled visual templates for the Official Quotation PDF. Published versions are immutable and drive Draft previews; the formal issue workflow still applies."
       actions={
-        <Button size="sm" onClick={() => window.alert('New quotation template (mock)')}>
+        <Button size="sm" type="button" onClick={() => setModalOpen(true)}>
           <Plus className="h-4 w-4" />
           New template
         </Button>
@@ -65,12 +68,10 @@ export function QuotationTemplatesPage() {
             <table className="min-w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Template</th>
+                  <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Code</th>
                   <th className="px-4 py-3">Version</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Updated</th>
-                  <th className="px-4 py-3">Updated by</th>
+                  <th className="px-4 py-3">Last updated</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -79,22 +80,32 @@ export function QuotationTemplatesPage() {
                   <tr key={t.id}>
                     <td className="px-4 py-3 font-medium text-slate-900">{t.name}</td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600">{t.code}</td>
-                    <td className="px-4 py-3 text-slate-600">{t.version}</td>
                     <td className="px-4 py-3">
-                      <Badge
-                        tone={
-                          t.status === 'Active' ? 'green' : t.status === 'Draft' ? 'amber' : 'slate'
-                        }
-                      >
-                        {t.status}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1">
+                        <Badge tone="slate">{t.version}</Badge>
+                        {t.published ? <Badge tone="blue">Published</Badge> : null}
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{t.updatedAt}</td>
-                    <td className="px-4 py-3 text-slate-600">{t.updatedBy}</td>
-                    <td className="px-4 py-3 text-right">
-                      <button type="button" className="rounded-md p-2 text-slate-500 hover:bg-slate-100">
-                        <Pencil className="h-4 w-4" />
-                      </button>
+                    <td className="px-4 py-3 text-slate-500">
+                      <UpdatedAtCell value={t.updatedAt} />
+                      <div className="text-xs text-slate-400">{t.updatedBy}</div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="outline" size="sm" type="button">
+                          Open
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Button>
+                        <button type="button" className="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Favourite">
+                          <Star className="h-4 w-4" />
+                        </button>
+                        <button type="button" className="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Duplicate">
+                          <Copy className="h-4 w-4" />
+                        </button>
+                        <button type="button" className="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Delete">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -103,6 +114,16 @@ export function QuotationTemplatesPage() {
           </div>
         </CardBody>
       </Card>
+
+      <NewQuotationTemplateModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        onCreate={upsertQuotationTemplate}
+      />
     </AdminSubpage>
   )
+}
+
+function UpdatedAtCell({ value }: { value: string }) {
+  return <span>{formatQuotationTemplateWhen(value)}</span>
 }

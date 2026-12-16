@@ -1,6 +1,7 @@
 import { Pencil, Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { AdminSubpage } from '../../components/admin/AdminSubpage'
+import { NewTermsTemplateSlideOver } from '../../components/admin/NewTermsTemplateSlideOver'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
@@ -8,17 +9,16 @@ import { TextInput, TextSelect } from '../../components/ui/Field'
 import { useAdmin } from '../../context/AdminContext'
 
 export function TermsTemplatesPage() {
-  const { termsTemplates, setTermsActive } = useAdmin()
+  const { termsTemplates, setTermsActive, upsertTermsTemplate } = useAdmin()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('Active')
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const stats = useMemo(() => {
     const templates = termsTemplates.length
     const active = termsTemplates.filter((t) => t.active).length
     const needsReview = termsTemplates.filter((t) => t.needsReview).length
-    const chineseReady = termsTemplates.filter((t) => t.chineseReady).length
-    const englishReady = termsTemplates.filter((t) => t.englishReady).length
-    return { templates, active, needsReview, chineseReady, englishReady }
+    return { templates, active, needsReview }
   }, [termsTemplates])
 
   const filtered = useMemo(() => {
@@ -41,19 +41,17 @@ export function TermsTemplatesPage() {
       title="Terms Templates"
       description="Reusable payment terms and clauses for official quotations."
       actions={
-        <Button size="sm" onClick={() => window.alert('Add Terms Template (mock)')}>
+        <Button size="sm" type="button" onClick={() => setDrawerOpen(true)}>
           <Plus className="h-4 w-4" />
-          Add Terms Template
+          Add terms Template
         </Button>
       }
     >
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {[
           { label: 'Templates', value: stats.templates },
           { label: 'Active', value: stats.active },
           { label: 'Needs review', value: stats.needsReview },
-          { label: 'Chinese ready', value: stats.chineseReady },
-          { label: 'English ready', value: stats.englishReady },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -74,7 +72,7 @@ export function TermsTemplatesPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <TextInput
                 className="pl-9"
-                placeholder="Search code, name, clause text."
+                placeholder="Search code, name, clause text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -147,6 +145,12 @@ export function TermsTemplatesPage() {
           </div>
         </CardBody>
       </Card>
+
+      <NewTermsTemplateSlideOver
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        onSave={upsertTermsTemplate}
+      />
     </AdminSubpage>
   )
 }
