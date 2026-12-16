@@ -11,6 +11,31 @@
 
 ## Log History
 
+### [2026-12-14 21:05 HKT] - Cashflow Forecast capture revise
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
+- **Completed:** Cashflow Forecast matches the new captures: 7 summary cards, Forecast filters, Rolling monthly cashflow chart with the four legend series, and the monthly table starting with an Overdue row. Demo figures show overdue A/R HK$204,340 and unscheduled live quotations HK$4,460,100.
+- **Next Steps:** Tong review via Try Live.
+
+### [2026-12-14 16:00 HKT] - Rename rolling chart title
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
+- **Completed:** Cashflow Forecast chart title is exactly `Rolling monthly cashflow`.
+- **Next Steps:** Tong review via Try Live.
+
+### [2026-12-14 15:35 HKT] - Remove Cashflow Assumption parameters + hide QEF nav
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639` · **PR:** #13
+- **Completed:**
+  - Deleted the Assumption parameters panel from Cashflow Forecast (charts remain; Horizon stays in Forecast filters).
+  - Removed QEF Cashflow Forecast from the sidebar; `/qef-cashflow-forecast` redirects to `/cashflow-forecast`.
+- **Next Steps:** Tong review via Try Live on the cashflow agent desktop.
+
+### [2026-12-14 11:45 HKT] - Cashflow Forecast summary cards and filters
+- **Repo:** `tong-ho/School-CRM` · **branch:** `cursor/cashflow-summary-cards-3639`
+- **Completed:**
+  - Cashflow Forecast top summary now matches the zero2-school-hub capture, left to right: Expected this month; Deposit expected this month; Expected next 3 months; A/R outstanding; Overdue (red value); Received this month; Unscheduled live quotation amount.
+  - Added Forecast filters (school, Primary PIC, stage, quotation status, payment type, source, horizon, Overdue only, Reset, monthly/detailed CSV).
+  - Demo figures roll up from existing mock invoices, quotations, and projects. QEF Cashflow Forecast keeps the previous horizon KPI cards.
+- **Next Steps:** Review the Cashflow Forecast PR and confirm card order against the hub capture.
+
 ### [2026-12-05 22:31 HKT] - End-of-day session rollup (all 2026-12-05 work)
 - **Repo:** `tong-ho/School-CRM` · **main tip:** `a5f6d6e`
 - **Completed today (landed on main via PRs #1–#7; Origin merge often git-push + close due to token scope):**
