@@ -14,6 +14,7 @@ import {
   type PartnerAccount,
   type ServiceItem,
 } from '../data/adminMock'
+import { normalizeAdminUser } from '../data/userAccess'
 import { loadFromStorage, saveToStorage } from '../utils/storage'
 
 interface AdminContextValue extends AdminStore {
@@ -35,7 +36,11 @@ function persist(store: AdminStore) {
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<AdminStore>(() => {
     const existing = loadFromStorage<AdminStore | null>(ADMIN_STORAGE_KEY, null)
-    if (existing?.users?.length) return existing
+    if (existing?.users?.length) {
+      const normalized = { ...existing, users: existing.users.map(normalizeAdminUser) }
+      persist(normalized)
+      return normalized
+    }
     const seeded = createSeedAdminStore()
     persist(seeded)
     return seeded
@@ -59,10 +64,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       },
       upsertUser: (user) =>
         update((prev) => {
-          const idx = prev.users.findIndex((u) => u.id === user.id)
+          const nextUser = normalizeAdminUser(user)
+          const idx = prev.users.findIndex((u) => u.id === nextUser.id)
           const users = [...prev.users]
-          if (idx >= 0) users[idx] = user
-          else users.push(user)
+          if (idx >= 0) users[idx] = nextUser
+          else users.push(nextUser)
           return { ...prev, users }
         }),
       upsertEvent: (event) =>

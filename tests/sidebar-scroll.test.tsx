@@ -2,10 +2,12 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from '../src/App'
+import { signInAsAdmin } from './auth-helpers'
 
 describe('sidebar scroll', () => {
   it('keeps the main nav scroll position after choosing another page', async () => {
     const user = userEvent.setup()
+    signInAsAdmin()
     window.history.pushState({}, 'sidebar-scroll', '/clients')
     render(<App />)
 

@@ -14,6 +14,7 @@ import {
   Settings,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../utils/cn'
 
 export interface NavItem {
@@ -68,6 +69,11 @@ export function Sidebar({
   collapsed: boolean
   onToggle: () => void
 }) {
+  const { currentUser } = useAuth()
+  const groups = NAV_GROUPS.filter(
+    (group) => group.title !== 'Administration' || Boolean(currentUser?.access?.canManageUsers),
+  )
+
   return (
     <aside
       className={cn(
@@ -113,7 +119,7 @@ export function Sidebar({
       ) : null}
 
       <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-2 py-3">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.title} className="mb-4">
             {!collapsed ? (
               <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">

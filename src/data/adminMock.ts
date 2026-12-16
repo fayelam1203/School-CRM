@@ -8,6 +8,13 @@ export type AdminRoleId =
 
 export type PermissionValue = true | false | 'na'
 
+export interface UserAccess {
+  canView: boolean
+  canEdit: boolean
+  canExport: boolean
+  canManageUsers: boolean
+}
+
 export interface AdminUser {
   id: string
   name: string
@@ -17,6 +24,9 @@ export interface AdminUser {
   status: 'active' | 'invited' | 'disabled'
   lastActive: string | null
   shortId: string
+  loginUsername: string
+  password: string
+  access: UserAccess
 }
 
 export interface SystemRole {
@@ -412,7 +422,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
   },
 ]
 
-export const SEED_ADMIN_USERS: AdminUser[] = [
+export const SEED_ADMIN_USERS: Array<Omit<AdminUser, 'loginUsername' | 'password' | 'access'>> = [
   {
     id: 'u-leo',
     name: 'Leo Ng',
@@ -435,7 +445,7 @@ export const SEED_ADMIN_USERS: AdminUser[] = [
   },
   {
     id: 'u-elsa',
-    name: 'Elsa',
+    name: 'Elsa Lam',
     email: 'elsa@zero2.hk',
     jobTitle: 'CRM Admin',
     roleId: 'admin',
@@ -535,8 +545,8 @@ export const SEED_ADMIN_USERS: AdminUser[] = [
   },
   {
     id: 'u-await-3',
-    name: 'Elsa Lam',
-    email: 'lamarthur@hotmail.com',
+    name: 'Morgan Lee',
+    email: 'morgan.lee@zero2.hk',
     jobTitle: '—',
     roleId: null,
     status: 'active',
@@ -994,7 +1004,17 @@ export interface AdminStore {
 
 export function createSeedAdminStore(): AdminStore {
   return {
-    users: structuredClone(SEED_ADMIN_USERS),
+    users: structuredClone(SEED_ADMIN_USERS).map((user) => ({
+      ...user,
+      loginUsername: user.email,
+      password: 'Zero2Demo1',
+      access: {
+        canView: user.roleId !== null,
+        canEdit: user.roleId !== null && user.roleId !== 'read_only',
+        canExport: user.roleId === 'admin' || user.roleId === 'management' || user.roleId === 'accounts',
+        canManageUsers: user.roleId === 'admin',
+      },
+    })),
     events: structuredClone(SEED_ADMIN_EVENTS),
     partners: structuredClone(SEED_PARTNER_ACCOUNTS),
     dropdowns: structuredClone(SEED_DROPDOWN_GROUPS),

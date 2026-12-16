@@ -1,33 +1,70 @@
-import { Plus, Search } from 'lucide-react'
+import { Check, Copy, Plus, Search, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AdminSubpage } from '../../components/admin/AdminSubpage'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
-import { TextInput, TextSelect } from '../../components/ui/Field'
+import { Field, TextInput, TextSelect } from '../../components/ui/Field'
 import { SlideOver } from '../../components/ui/SlideOver'
 import { useAdmin } from '../../context/AdminContext'
 import { SYSTEM_ROLES, type AdminRoleId, type AdminUser } from '../../data/adminMock'
+import { defaultAccessForRole } from '../../data/userAccess'
 
 function roleLabel(roleId: AdminRoleId | null) {
   if (!roleId) return 'Awaiting role'
   return SYSTEM_ROLES.find((r) => r.id === roleId)?.name.toLowerCase() ?? roleId
 }
 
+function demoSignInUrl() {
+  if (typeof window === 'undefined') return 'https://zero2-school-crm.local/login'
+  return `${window.location.origin}/login`
+}
+
+function shortIdFrom(value: string) {
+  let hash = 0
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0
+  }
+  return hash.toString(16).padStart(8, '0').slice(0, 8)
+}
+
+function statusTone(status: AdminUser['status']) {
+  if (status === 'active') return 'green' as const
+  if (status === 'invited') return 'amber' as const
+  return 'slate' as const
+}
+
+const ONBOARD_STEPS = [
+  'Send them the sign-in URL. Ask them to sign up with their work email (password or Google).',
+  'After they sign in for the first time, they will appear in this list with no role assigned. They cannot access CRM data until you assign a role.',
+  'Open their row here and click Assign Role to grant them access.',
+]
+
 export function UsersPage() {
-  const { users } = useAdmin()
+  const { users, upsertUser } = useAdmin()
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<'all' | AdminRoleId | 'awaiting'>('all')
   const [statusFilter, setStatusFilter] = useState<'all' | AdminUser['status']>('all')
   const [inviteOpen, setInviteOpen] = useState(false)
   const [viewUser, setViewUser] = useState<AdminUser | null>(null)
+  const [assignUser, setAssignUser] = useState<AdminUser | null>(null)
+  const [assignRoleId, setAssignRoleId] = useState<AdminRoleId>('sales')
+  const [inviteName, setInviteName] = useState('')
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [invitePassword, setInvitePassword] = useState('')
+  const [inviteRoleId, setInviteRoleId] = useState<AdminRoleId | ''>('')
+  const [inviteError, setInviteError] = useState('')
+  const [inviteNotice, setInviteNotice] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const signInUrl = demoSignInUrl()
 
   const stats = useMemo(() => {
     const total = users.length
     const active = users.filter((u) => u.status === 'active').length
     const awaiting = users.filter((u) => u.roleId === null).length
-    const admins = users.filter((u) => u.roleId === 'admin').length
-    return { total, active, awaiting, admins }
+    return { total, active, awaiting }
   }, [users])
 
   const filtered = useMemo(() => {
@@ -46,6 +83,102 @@ export function UsersPage() {
     })
   }, [users, search, roleFilter, statusFilter])
 
+  const resetInviteForm = () => {
+    setInviteName('')
+    setInviteEmail('')
+    setInvitePassword('')
+    setInviteRoleId('')
+    setInviteError('')
+    setInviteNotice('')
+    setCopied(false)
+  }
+
+  const closeInvite = () => {
+    setInviteOpen(false)
+    resetInviteForm()
+  }
+
+  const copySignInUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(signInUrl)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+      setInviteNotice(`Sign-in URL: ${signInUrl}`)
+    }
+  }
+
+  const sendInvite = () => {
+    const name = inviteName.trim()
+    const email = inviteEmail.trim().toLowerCase()
+    const password = invitePassword
+    if (!name) {
+      setInviteError('Enter the team member’s name.')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setInviteError('Enter a valid work email. The email is the login username.')
+      return
+    }
+    if (password.length < 8) {
+      setInviteError('Set a password of at least 8 characters so they can sign in.')
+      return
+    }
+    if (users.some((u) => u.email.toLowerCase() === email)) {
+      setInviteError('That email already has a CRM account.')
+      return
+    }
+
+    const roleId = inviteRoleId || null
+    const invited: AdminUser = {
+      id: `u-invite-${Date.now()}`,
+      name,
+      email,
+      jobTitle: '—',
+      roleId,
+      status: 'invited',
+      lastActive: null,
+      shortId: shortIdFrom(email),
+      loginUsername: email,
+      password,
+      access: defaultAccessForRole(roleId),
+    }
+    upsertUser(invited)
+    setInviteError('')
+    setInviteNotice(
+      `${name} is invited. Login username is ${email}. Share the sign-in URL and the password you set so they can sign in.`,
+    )
+    setInviteName('')
+    setInviteEmail('')
+    setInvitePassword('')
+    setInviteRoleId('')
+  }
+
+  const markFirstSignIn = (user: AdminUser) => {
+    upsertUser({
+      ...user,
+      status: 'active',
+      lastActive: new Date().toISOString(),
+    })
+  }
+
+  const openAssign = (user: AdminUser) => {
+    const nextRole = user.roleId ?? 'sales'
+    setAssignUser(user)
+    setAssignRoleId(nextRole)
+  }
+
+  const saveAssignedRole = () => {
+    if (!assignUser) return
+    upsertUser({
+      ...assignUser,
+      roleId: assignRoleId,
+      access: defaultAccessForRole(assignRoleId),
+      status: assignUser.status === 'invited' ? 'active' : assignUser.status,
+    })
+    setAssignUser(null)
+  }
+
   return (
     <AdminSubpage
       shellTitle="Users"
@@ -54,18 +187,23 @@ export function UsersPage() {
       description="Manage CRM users, roles and account access."
       showHkTime
       actions={
-        <Button size="sm" onClick={() => setInviteOpen(true)}>
+        <Button
+          size="sm"
+          onClick={() => {
+            resetInviteForm()
+            setInviteOpen(true)
+          }}
+        >
           <Plus className="h-4 w-4" />
-          How to invite
+          Invite User
         </Button>
       }
     >
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {[
           { label: 'Total Users', value: stats.total },
           { label: 'Active', value: stats.active },
           { label: 'Awaiting Role', value: stats.awaiting },
-          { label: 'Admins', value: stats.admins },
         ].map((s) => (
           <div
             key={s.label}
@@ -93,15 +231,17 @@ export function UsersPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <TextInput
                 className="pl-9"
-                placeholder="Name or email"
+                placeholder="Search users"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Filter users"
               />
             </div>
             <TextSelect
               className="w-40"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}
+              aria-label="Filter by role"
             >
               <option value="all">All Roles</option>
               {SYSTEM_ROLES.map((r) => (
@@ -115,6 +255,7 @@ export function UsersPage() {
               className="w-40"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+              aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -155,7 +296,7 @@ export function UsersPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge tone="green">{user.status}</Badge>
+                      <Badge tone={statusTone(user.status)}>{user.status}</Badge>
                     </td>
                     <td className="px-4 py-3 text-slate-500">
                       {user.lastActive
@@ -166,10 +307,20 @@ export function UsersPage() {
                           })
                         : '—'}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button variant="outline" size="sm" onClick={() => setViewUser(user)}>
-                        View
-                      </Button>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {user.status === 'invited' ? (
+                          <Button variant="outline" size="sm" onClick={() => markFirstSignIn(user)}>
+                            Mark first sign-in
+                          </Button>
+                        ) : null}
+                        <Button size="sm" onClick={() => openAssign(user)}>
+                          {user.roleId ? 'Change Role' : 'Assign Role'}
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setViewUser(user)}>
+                          View
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -181,30 +332,176 @@ export function UsersPage() {
 
       <SlideOver
         open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        title="How to invite"
-        description="Invite flow for CRM staff accounts"
+        onOpenChange={(open) => {
+          if (open) setInviteOpen(true)
+          else closeInvite()
+        }}
+        title="Invite User"
+        footer={
+          <Button className="bg-slate-900 text-white hover:bg-slate-800" onClick={closeInvite}>
+            Got it
+          </Button>
+        }
       >
-        <div className="space-y-4 text-sm text-slate-600">
-          <p>
-            Staff accounts are provisioned from your identity provider. After first sign-in, the user
-            appears here with status <Badge tone="green">active</Badge> and role{' '}
-            <Badge tone="amber">Awaiting role</Badge>.
-          </p>
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>Ask IT to grant the user SSO access to ZERO2 School Operations CRM.</li>
-            <li>Have them complete first login so their profile syncs into Users.</li>
-            <li>
-              Open <strong>Roles &amp; Permissions</strong> (or View on the user) and assign a system
-              role.
-            </li>
-            <li>Confirm navigation and record scope with Role Access Preview.</li>
-          </ol>
-          <p className="rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-blue-800">
-            Mock mode: invitations are simulated. Use Reset to seed data on the Admin hub to restore
-            the 17 demo users.
+        <div className="space-y-5 text-sm text-slate-600">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900">
+              How to onboard a new team member
+            </h3>
+            <p className="mt-3">To add a team member to ZERO2 School CRM:</p>
+            <ol className="mt-4 space-y-3">
+              {ONBOARD_STEPS.map((step, index) => (
+                <li key={step} className="flex gap-3">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">
+                    {index + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div className="flex items-center gap-2 text-slate-800">
+              <UserPlus className="h-4 w-4" />
+              <p className="text-sm font-semibold">Invite a team member</p>
+            </div>
+            <p className="text-xs text-slate-500">
+              Demo invite path for this review build. Set a password here so the invited person can
+              sign in. Their work email is the login username.
+            </p>
+            <Field label="Sign-in URL">
+              <div className="flex gap-2">
+                <TextInput readOnly value={signInUrl} aria-label="Sign-in URL" />
+                <Button type="button" variant="outline" size="sm" onClick={copySignInUrl}>
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </Button>
+              </div>
+            </Field>
+            <Field label="Name">
+              <TextInput
+                value={inviteName}
+                onChange={(e) => setInviteName(e.target.value)}
+                placeholder="Full name"
+                aria-label="Invitee name"
+              />
+            </Field>
+            <Field label="Work email" hint="This email is the login username.">
+              <TextInput
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="name@zero2.hk"
+                aria-label="Invitee work email"
+                autoComplete="off"
+              />
+            </Field>
+            <Field label="Login username">
+              <TextInput
+                readOnly
+                value={inviteEmail.trim().toLowerCase()}
+                placeholder="Same as work email"
+                aria-label="Login username"
+              />
+            </Field>
+            <Field label="Password" hint="The invited person uses this password to sign in.">
+              <TextInput
+                type="password"
+                value={invitePassword}
+                onChange={(e) => setInvitePassword(e.target.value)}
+                placeholder="At least 8 characters"
+                aria-label="Invitee password"
+                autoComplete="new-password"
+              />
+            </Field>
+            <Field label="Role" hint="Leave as Assign later to keep them awaiting a role after first sign-in.">
+              <TextSelect
+                value={inviteRoleId}
+                onChange={(e) => setInviteRoleId(e.target.value as AdminRoleId | '')}
+                aria-label="Invitee role"
+              >
+                <option value="">Assign later</option>
+                {SYSTEM_ROLES.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </TextSelect>
+            </Field>
+            <p className="text-xs text-slate-500">
+              Role defaults apply after invite. Review and manage permissions on{' '}
+              <Link className="font-medium text-blue-600 hover:underline" to="/admin/roles">
+                Roles &amp; Permissions
+              </Link>
+              .
+            </p>
+            {inviteError ? <p className="text-xs text-rose-600">{inviteError}</p> : null}
+            {inviteNotice ? (
+              <p className="rounded-md border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                {inviteNotice}{' '}
+                <Link className="font-medium underline" to="/login">
+                  Open sign-in
+                </Link>
+              </p>
+            ) : null}
+            <Button type="button" size="sm" onClick={sendInvite}>
+              Send invite
+            </Button>
+          </div>
+
+          <p className="text-xs leading-5 text-slate-500">
+            This flow keeps auth records aligned with real people — Lovable Cloud issues the
+            credentials, this page grants the access.
           </p>
         </div>
+      </SlideOver>
+
+      <SlideOver
+        open={Boolean(assignUser)}
+        onOpenChange={(open) => {
+          if (!open) setAssignUser(null)
+        }}
+        title={assignUser?.roleId ? 'Change Role' : 'Assign Role'}
+        description={assignUser ? `${assignUser.name} · ${assignUser.email}` : undefined}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAssignUser(null)}>
+              Cancel
+            </Button>
+            <Button onClick={saveAssignedRole}>Save role</Button>
+          </>
+        }
+      >
+        {assignUser ? (
+          <div className="space-y-4 text-sm text-slate-600">
+            <p>
+              Set the system role for {assignUser.name}. Login username stays{' '}
+              {assignUser.loginUsername || assignUser.email}. Permissions follow the role and are
+              managed on Roles &amp; Permissions.
+            </p>
+            <Field label="System role">
+              <TextSelect
+                value={assignRoleId}
+                onChange={(e) => setAssignRoleId(e.target.value as AdminRoleId)}
+                aria-label="System role"
+              >
+                {SYSTEM_ROLES.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </TextSelect>
+            </Field>
+            <p className="text-xs text-slate-500">
+              Elsa Lam can review permission grants from{' '}
+              <Link className="font-medium text-blue-600 hover:underline" to="/admin/roles">
+                Roles &amp; Permissions
+              </Link>
+              .
+            </p>
+          </div>
+        ) : null}
       </SlideOver>
 
       <SlideOver
@@ -227,18 +524,33 @@ export function UsersPage() {
                 <p className="mt-1 font-medium text-slate-900">{viewUser.status}</p>
               </div>
               <div>
+                <p className="text-xs text-slate-500">Login username</p>
+                <p className="mt-1 font-medium text-slate-900">
+                  {viewUser.loginUsername || viewUser.email}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Password</p>
+                <p className="mt-1 font-medium text-slate-900">
+                  {viewUser.password ? 'Set' : 'Not set'}
+                </p>
+              </div>
+              <div>
                 <p className="text-xs text-slate-500">Job title</p>
                 <p className="mt-1 font-medium text-slate-900">{viewUser.jobTitle}</p>
               </div>
-              <div>
-                <p className="text-xs text-slate-500">User id</p>
-                <p className="mt-1 font-mono text-xs text-slate-700">{viewUser.id}</p>
-              </div>
             </div>
-            <p className="text-xs text-slate-500">
-              Assignment changes are mocked locally and reflected in Roles &amp; Permissions audit
-              history after a refresh of seed data.
-            </p>
+            {viewUser.status === 'invited' ? (
+              <Button size="sm" onClick={() => markFirstSignIn(viewUser)}>
+                Mark first sign-in
+              </Button>
+            ) : null}
+            <Button size="sm" onClick={() => {
+              setViewUser(null)
+              openAssign(viewUser)
+            }}>
+              {viewUser.roleId ? 'Change Role' : 'Assign Role'}
+            </Button>
           </div>
         ) : null}
       </SlideOver>

@@ -45,7 +45,7 @@ export const CAPTURE_CASHFLOW_ITEMS: CaptureCashflowItem[] = [
   {
     schoolId: 'cli-007',
     projectId: 'prj-012',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     stage: 'Proposal Preparation',
     quotationRef: 'NU-QU26-00108',
     quotationStatus: 'live',
@@ -58,7 +58,7 @@ export const CAPTURE_CASHFLOW_ITEMS: CaptureCashflowItem[] = [
   {
     schoolId: 'cli-008',
     projectId: 'prj-013',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     stage: 'Verbally Confirmed',
     quotationRef: 'NU-QU26-00105',
     quotationStatus: 'live',
@@ -97,7 +97,7 @@ export const CAPTURE_CASHFLOW_ITEMS: CaptureCashflowItem[] = [
   {
     schoolId: 'cli-007',
     projectId: 'prj-012',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     stage: 'Proposal Preparation',
     quotationRef: 'NU-QU26-00108',
     quotationStatus: 'live',
@@ -110,7 +110,7 @@ export const CAPTURE_CASHFLOW_ITEMS: CaptureCashflowItem[] = [
   {
     schoolId: 'cli-008',
     projectId: 'prj-013',
-    pic: 'Arthur Lam',
+    pic: 'Elsa Lam',
     stage: 'Verbally Confirmed',
     quotationRef: 'NU-QU26-00105',
     quotationStatus: 'live',
