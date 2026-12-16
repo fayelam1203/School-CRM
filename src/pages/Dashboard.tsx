@@ -9,7 +9,7 @@ import { Badge, stageBadgeTone } from '../components/ui/Badge'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
 import { KpiCard } from '../components/ui/KpiCard'
 import { useData } from '../context/DataContext'
-import { PIPELINE_STAGES } from '../types'
+import { CAPTURE_STAGE_ORDER } from '../data/reportMock'
 import { formatDate, formatHkd } from '../utils/format'
 
 export function Dashboard() {
@@ -22,7 +22,7 @@ export function Dashboard() {
   })
   const arOutstanding = invoices.reduce((sum, inv) => sum + inv.arOutstanding, 0)
 
-  const stageCounts = PIPELINE_STAGES.map((stage) => ({
+  const stageCounts = CAPTURE_STAGE_ORDER.map((stage) => ({
     stage,
     count: projects.filter((p) => !p.isDraft && p.currentStage === stage).length,
   }))
@@ -73,8 +73,8 @@ export function Dashboard() {
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader
-              title="Stage breakdown"
-              description="Active projects by mandatory pipeline stage"
+              title="Projects by Stage"
+              description="Current project distribution across the pipeline"
             />
             <CardBody className="space-y-3">
               {stageCounts.map(({ stage, count }) => (

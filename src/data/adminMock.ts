@@ -535,7 +535,7 @@ export const SEED_ADMIN_USERS: AdminUser[] = [
   },
   {
     id: 'u-await-3',
-    name: 'Arthur Lam',
+    name: 'Elsa Lam',
     email: 'lamarthur@hotmail.com',
     jobTitle: '—',
     roleId: null,

@@ -1,15 +1,16 @@
-import type { ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../utils/cn'
 
 export function Card({
   children,
   className,
+  ...props
 }: {
   children: ReactNode
   className?: string
-}) {
+} & HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+    <div className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)} {...props}>
       {children}
     </div>
   )
