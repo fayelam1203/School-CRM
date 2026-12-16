@@ -1,4 +1,5 @@
-import { Bell, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { NotificationsBell } from './NotificationsBell'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -44,14 +45,7 @@ export function Header({
             </Button>
           </div>
         ) : null}
-        <button
-          type="button"
-          className="relative rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-          aria-label="Notifications"
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" />
-        </button>
+        <NotificationsBell />
         {actions ?? (
           <Button
             size="sm"
