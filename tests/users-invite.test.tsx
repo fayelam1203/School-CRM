@@ -1,8 +1,19 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 import { signInAsAdmin } from './auth-helpers'
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => '',
+      json: async () => ({ success: true }),
+    }),
+  )
+})
 
 function renderAt(path: string, signedIn = true) {
   if (signedIn) signInAsAdmin()
@@ -81,7 +92,7 @@ describe('Users invite page', () => {
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
 
-    await user.type(screen.getByLabelText('Login username'), 'jordan.lee@zero2.hk')
+    await user.type(screen.getByLabelText('Email'), 'jordan.lee@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'JordanLee1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
@@ -96,14 +107,18 @@ describe('Users invite page', () => {
     expect(screen.getByRole('heading', { name: 'Sign up' })).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Full name'), 'Priya Wong')
-    await user.type(screen.getByLabelText('Work email'), 'priya.wong@zero2.hk')
+    await user.type(screen.getByLabelText('Email'), 'priya.wong@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'PriyaWong1')
     await user.type(screen.getByLabelText('Confirm password'), 'PriyaWong1')
     await user.click(screen.getByRole('button', { name: 'Sign up' }))
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
-    expect(screen.getByText('Account created. Sign in with your email and password.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Login username')).toHaveValue('priya.wong@zero2.hk')
+    expect(
+      screen.getByText(
+        'Account created. Sign in with your email and password. CRM data stays locked until an admin assigns your role.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue('priya.wong@zero2.hk')
 
     await user.type(screen.getByLabelText('Password'), 'PriyaWong1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -115,14 +130,14 @@ describe('Users invite page', () => {
     renderAt('/', false)
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
-    expect(screen.getByText(/Demo admin: Elsa Lam · elsa@zero2\.hk/)).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Login username'), 'elsa@zero2.hk')
+    expect(screen.queryByText(/Demo admin:/)).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Email'), 'elsa@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
-    await user.type(screen.getByLabelText('Login username'), 'sam.ho@zero2.hk')
+    await user.type(screen.getByLabelText('Email'), 'sam.ho@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)
@@ -133,7 +148,7 @@ describe('Users invite page', () => {
     const user = userEvent.setup()
     renderAt('/', false)
 
-    await user.type(screen.getByLabelText('Login username'), 'elsa@zero2.hk')
+    await user.type(screen.getByLabelText('Email'), 'elsa@zero2.hk')
     await user.type(screen.getByLabelText('Password'), 'Zero2Demo1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getAllByRole('heading', { name: 'Dashboard' }).length).toBeGreaterThan(0)

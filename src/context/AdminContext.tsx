@@ -26,6 +26,7 @@ import { loadFromStorage, saveToStorage } from '../utils/storage'
 interface AdminContextValue extends AdminStore {
   resetAdminSeed: () => void
   upsertUser: (user: AdminUser) => void
+  removeUser: (userId: string) => void
   upsertEvent: (event: AdminEvent) => void
   archiveEvent: (id: string) => void
   upsertPartner: (partner: PartnerAccount) => void
@@ -124,6 +125,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           else users.push(nextUser)
           return { ...prev, users }
         }),
+      removeUser: (userId) =>
+        update((prev) => ({
+          ...prev,
+          users: prev.users.filter((u) => u.id !== userId),
+        })),
       upsertEvent: (event) =>
         update((prev) => {
           const idx = prev.events.findIndex((e) => e.id === event.id)

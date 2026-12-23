@@ -16,6 +16,7 @@ import {
   shortIdFrom,
   type CrmSession,
 } from '../data/userAccess'
+import { notifyAdminOfSignup } from '../lib/notifySignup'
 
 interface AuthContextValue {
   session: CrmSession | null
@@ -25,7 +26,7 @@ interface AuthContextValue {
     name: string
     email: string
     password: string
-  }) => { ok: true; email: string } | { ok: false; error: string }
+  }) => Promise<{ ok: true; email: string } | { ok: false; error: string }>
   signOut: () => void
 }
 
@@ -63,12 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(nextSession)
         return { ok: true, user: signedIn }
       },
-      signUp: ({ name, email, password }) => {
+      signUp: async ({ name, email, password }) => {
         const trimmedName = name.trim()
         const normalizedEmail = email.trim().toLowerCase()
         if (!trimmedName) return { ok: false, error: 'Enter your name.' }
         if (!isValidWorkEmail(normalizedEmail)) {
-          return { ok: false, error: 'Enter a valid work email. The email is the login username.' }
+          return { ok: false, error: 'Enter a valid email address.' }
         }
         if (password.length < 8) {
           return { ok: false, error: 'Choose a password of at least 8 characters.' }
@@ -89,6 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
           access: defaultAccessForRole(null),
         })
+        // Fire-and-forget: signup must succeed even if the inbox notify fails.
+        void notifyAdminOfSignup({ name: trimmedName, email: normalizedEmail })
         return { ok: true, email: normalizedEmail }
       },
       signOut: () => {

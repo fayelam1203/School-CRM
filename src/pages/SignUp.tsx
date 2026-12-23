@@ -17,13 +17,13 @@ export function SignUpPage() {
     return <Navigate to={currentUser.roleId ? '/' : '/awaiting-access'} replace />
   }
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (password !== confirmPassword) {
       setError('Passwords do not match.')
       return
     }
-    const result = signUp({ name, email, password })
+    const result = await signUp({ name, email, password })
     if (!result.ok) {
       setError(result.error)
       return
@@ -32,7 +32,8 @@ export function SignUpPage() {
       replace: true,
       state: {
         signedUpEmail: result.email,
-        notice: 'Account created. Sign in with your email and password.',
+        notice:
+          'Account created. Sign in with your email and password. CRM data stays locked until an admin assigns your role.',
       },
     })
   }
@@ -46,8 +47,8 @@ export function SignUpPage() {
         <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">ZERO2 CRM</p>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">Sign up</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Create an account with your work email and a password. After signup, sign in to enter the
-          CRM. An admin still assigns your role if none is set yet.
+          Create an account with your email and a password. Personal addresses are fine. After you
+          sign in, an admin still needs to assign your role before CRM data unlocks.
         </p>
         <div className="mt-5 space-y-3">
           <Field label="Full name">
@@ -59,14 +60,14 @@ export function SignUpPage() {
               autoComplete="name"
             />
           </Field>
-          <Field label="Work email (login username)">
+          <Field label="Email">
             <TextInput
               type="email"
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@zero2.hk"
-              aria-label="Work email"
+              placeholder="you@email.com"
+              aria-label="Email"
             />
           </Field>
           <Field label="Password">

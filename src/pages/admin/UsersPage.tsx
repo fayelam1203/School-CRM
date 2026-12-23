@@ -7,9 +7,10 @@ import { Button } from '../../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { Field, TextInput, TextSelect } from '../../components/ui/Field'
 import { SlideOver } from '../../components/ui/SlideOver'
+import { useAuth } from '../../context/AuthContext'
 import { useAdmin } from '../../context/AdminContext'
 import { SYSTEM_ROLES, type AdminRoleId, type AdminUser } from '../../data/adminMock'
-import { defaultAccessForRole } from '../../data/userAccess'
+import { DEMO_ADMIN_USER_ID, defaultAccessForRole } from '../../data/userAccess'
 
 function roleLabel(roleId: AdminRoleId | null) {
   if (!roleId) return 'Awaiting role'
@@ -42,7 +43,8 @@ const ONBOARD_STEPS = [
 ]
 
 export function UsersPage() {
-  const { users, upsertUser } = useAdmin()
+  const { users, upsertUser, removeUser } = useAdmin()
+  const { currentUser } = useAuth()
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<'all' | AdminRoleId | 'awaiting'>('all')
   const [statusFilter, setStatusFilter] = useState<'all' | AdminUser['status']>('all')
@@ -57,6 +59,20 @@ export function UsersPage() {
   const [inviteError, setInviteError] = useState('')
   const [inviteNotice, setInviteNotice] = useState('')
   const [copied, setCopied] = useState(false)
+
+  const canDeleteUser = (user: AdminUser) =>
+    user.id !== currentUser?.id && user.id !== DEMO_ADMIN_USER_ID
+
+  const deleteUser = (user: AdminUser) => {
+    if (!canDeleteUser(user)) return
+    const confirmed = window.confirm(
+      `Delete ${user.name} (${user.email})?\n\nThey will be removed from this CRM user list.`,
+    )
+    if (!confirmed) return
+    removeUser(user.id)
+    if (viewUser?.id === user.id) setViewUser(null)
+    if (assignUser?.id === user.id) setAssignUser(null)
+  }
 
   const signInUrl = demoSignInUrl()
 
@@ -320,6 +336,16 @@ export function UsersPage() {
                         <Button variant="outline" size="sm" onClick={() => setViewUser(user)}>
                           View
                         </Button>
+                        {canDeleteUser(user) ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                            onClick={() => deleteUser(user)}
+                          >
+                            Delete
+                          </Button>
+                        ) : null}
                       </div>
                     </td>
                   </tr>
@@ -545,12 +571,27 @@ export function UsersPage() {
                 Mark first sign-in
               </Button>
             ) : null}
-            <Button size="sm" onClick={() => {
-              setViewUser(null)
-              openAssign(viewUser)
-            }}>
-              {viewUser.roleId ? 'Change Role' : 'Assign Role'}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                onClick={() => {
+                  setViewUser(null)
+                  openAssign(viewUser)
+                }}
+              >
+                {viewUser.roleId ? 'Change Role' : 'Assign Role'}
+              </Button>
+              {canDeleteUser(viewUser) ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                  onClick={() => deleteUser(viewUser)}
+                >
+                  Delete user
+                </Button>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </SlideOver>
